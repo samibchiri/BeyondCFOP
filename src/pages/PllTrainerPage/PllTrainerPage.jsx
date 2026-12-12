@@ -384,9 +384,10 @@ export default function PllTrainerPage(){
                             oll={oll}
                             pll={""}
                             permIndex={0}
-                            cpEasyWanted={false}
-                            cpSameOppWanted={!cpSameOpp}
-                            cpWanted={"cpEasy"}
+                            cpWanted={cpSameOpp?"SameOpp":false}
+                            // cpEasyWanted={false}
+                            // cpSameOppWanted={!cpSameOpp}
+                            // cpWanted={"cpEasy"}
                             barMovementWanted={false}
                             cubeSize={cubeSize}
                             setCubeSize={setCubeSize}
@@ -413,9 +414,10 @@ export default function PllTrainerPage(){
                             oll={oll}
                             pll={""}
                             permIndex={1}
-                            cpEasyWanted={false}
-                            cpSameOppWanted={!cpSameOpp}
-                            cpWanted={"cpEasy"}
+                            cpWanted={cpSameOpp?"SameOpp":false}
+                            // cpEasyWanted={false}
+                            // cpSameOppWanted={!cpSameOpp}
+                            // cpWanted={"cpEasy"}
                             barMovementWanted={false}
                             cubeSize={cubeSize}
                             setCubeSize={setCubeSize}
@@ -473,8 +475,7 @@ export default function PllTrainerPage(){
                 
             </div>
 
-            {showPopUpCard.length > 0 && <ShowPllFullHint alg={showPopUpCard[0]} pll={""} cpEasyWanted={true}
-                            cpSameOpp={!cpSameOpp}
+            {showPopUpCard.length > 0 && <ShowPllFullHint alg={showPopUpCard[0]} pll={""} cpWanted={cpSameOpp?"SameOpp":false}
                             barMovementWanted={false} cubeSizeFixed={true} cubeSize={250} setCubeSize={setCubeSize} onClose={() => setShowPopUpCard([])} algCasesSet={algCasesSet} />}
     </>
 }

@@ -1,5 +1,5 @@
 import { GetCentersPosition } from "./pages/BarPersevationPage/BarPersevationLogic";
-export default function arrowsInfoGen(oll,permIndex,cubeSize,cpWanted,cpEasyWanted,cpSameOppWanted){
+export default function arrowsInfoGen(oll,permIndex,cubeSize,cpWanted){
 
 
     console.log("NoArrow",cpWanted)
@@ -442,7 +442,6 @@ function getSameOppInfo(oll,index,arrowNumber,cubeSize){
             rotateY: getSameOppInfo(oll,PermTable[permIndex],1,cubeSize).rotateY,
             }]
         }
-    
-// console.log("ArrowsInfo",arrowsInfo,cpEasyWanted)
+
 return arrowsInfo
 }

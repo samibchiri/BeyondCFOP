@@ -338,7 +338,7 @@ function ShowCpFullHint({alg,cubeSize, setCubeSize, onClose,algCasesSet}){
             </Modal.Header>
             <Modal.Body className="text-center">
 
-                    <Cp6Grid oll={alg} cubeSize={cubeSize} setCubeSize={setCubeSize} cpEasyWanted={true} cpSameOppWanted={false}></Cp6Grid>
+                    <Cp6Grid oll={alg} cubeSize={cubeSize} setCubeSize={setCubeSize} cpWanted={"SameOpp"}></Cp6Grid>
                 
             </Modal.Body>
             

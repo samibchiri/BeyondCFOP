@@ -87,7 +87,7 @@ const ContinueButtonstyle = {
 
 const selectedGroupOlls = useMemo(() => {
   if (!allOlls) return [];
-  return allOlls.filter(o => o.group === groupTable[groupSelected]);
+  return allOlls.filter(o => o.group === groupTable[groupSelected] && o.algs !== "");
 }, [allOlls, groupSelected]);
 
 useEffect(() => {
@@ -109,7 +109,7 @@ const noMovementCenterRef = useRef(
 );
 
 
-useWindowWidthLogic(setCubeSize,setStrokeWidth,setLineWidth,setRefsReady,cubeSize);
+useWindowWidthLogic(cubeSize,setCubeSize,setStrokeWidth,setLineWidth,setRefsReady);
 
 const Scale=13.1/0.15740740740740744/150*cubeSize
 
@@ -661,7 +661,6 @@ const setOverlayRef = (el,index)=> {
       return row.every(item => item != null)
     }  
     );
-
   if (allMounted && (selectedGroupOlls?.length)){
     if(!refsReady){
       setRefsReady(true);
@@ -671,6 +670,7 @@ const setOverlayRef = (el,index)=> {
 
 // compute overlayPaths after refs mount; run this AFTER refsReady becomes true
 useLayoutEffect(() => {
+
 
   if (!refsReady) return;
   const paths = altoverlayRefs.current.map((algListRef, OllIndex) => {
@@ -915,7 +915,7 @@ console.log("Wut",groupSelected,refsReady,altoverlayRefs.current)
 return (
   
   <>
-  
+  {console.log("WTF",ollSelectList,selectedGroupOlls)}
   {groupSelected == null && (
       <OllGroupSelector
           arrowOllSet={arrowOllSet}
@@ -943,9 +943,10 @@ return (
     <div className="BarOllGridsCont">
 
     {
+
     selectedGroupOlls.map((oll,i)=>(
       <>
-            {(i<=100 && (ollSelectList.includes(oll.name.split(" ")[1]) ||ollSelectList.length==0) &&     
+            { (i<=100 && (ollSelectList.includes(oll.name.split(" ")[1]) ||ollSelectList.length==0) &&     
 
                 //               <div id="ContY" key={oll.id}>
 //                           <div>
@@ -964,7 +965,7 @@ return (
                           selectedGroupOlls[i].name==selectedGroupOlls[(i-1+selectedGroupOlls.length)%selectedGroupOlls.length].name)?
                           oll.name + "-"+oll.algNumber:oll.name}</h2>
                           <h3>{selectedGroupOlls[i].algs}</h3>
-                <Bar6Grid oll={oll} cubeSize={cubeSize} setCubeSize={setCubeSize} cpEasyWanted={true} cpSameOppWanted={false}></Bar6Grid>
+                <Bar6Grid oll={oll} cubeSize={cubeSize} setCubeSize={setCubeSize} cpWanted={false}></Bar6Grid>
                          <div className="d-flex justify-content-center" style={{marginBottom:"20px"}}>
 
                                <button onClick={() => { handleAlgCardShown(oll) }}
@@ -1299,10 +1300,12 @@ return (
   {(changedAlgArray.length>0 &&changedAlgArray[0] && changedAlgArray[1]!=null &&changedAlgArray[2]==true && changedAlgArray[0]!=changedAlgArray[1])  
     && (<>
     {console.log("NewPage",changedAlgArray)}
+    
         <ArrowDataGenerator
               key={`${changedAlgArray[0]}-${changedAlgArray[1]}`}
               newAlg={changedAlgArray[0]}
-              tempoll={changedAlgArray[1]}
+              tempoll={changedAlgArray[1].algs!==""?changedAlgArray[1]:{...allOlls.find(
+            o => o.algNumber === changedAlgArray[1].algNumber && o.ollNumber === 0), id:changedAlgArray[1].id, algNumber:changedAlgArray[1].algNumber}}
               onError={(errorMessage) => {
               console.warn("CornerPermutation error:", errorMessage);
   

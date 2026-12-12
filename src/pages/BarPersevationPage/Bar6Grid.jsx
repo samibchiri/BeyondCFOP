@@ -7,9 +7,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { db } from '../../data/NewGeneratedData/db.js';
 import {sortOlls} from "../../context/OllContext.jsx"
 
-
-function Bar6Grid({oll,cubeSize,setCubeSize,cpEasyWanted,cpSameOppWanted}){
-
+function Bar6Grid({alg,pll,oll,cpWanted,barMovementWanted,cubeSizeFixed,cubeSize,setCubeSize,algCasesSet}){
 
  
 
@@ -29,7 +27,6 @@ const ScrambleVisualizerDetails={
     stage:"cross",
     numCases: 57,
 }
-
 
 //   const dbOllCaseSet = useLiveQuery(()=>{
         
@@ -62,12 +59,12 @@ return (
                                         oll={oll}
                                         pll={""}
                                         permIndex={1}
-                                        cpEasyWanted={false}
-                                        cpSameOppWanted={false}
+                                        cpWanted={cpWanted}
                                         barMovementWanted={true}
                                         cubeSize={cubeSize}
                                         setCubeSize={setCubeSize}
-                                        cubeSizeFixed={false}
+                                        cubeSizeFixed={true}
+                                        labsPageTrue={false}
                                         view={"plan"}
                                         />
                                  {/* <CaseImage

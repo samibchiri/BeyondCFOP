@@ -1,4 +1,3 @@
-
 import arrowOllSet from "../../data/arrowOllSet.js";
 //import arrowOllSet from "./data/arrowOllSet copy.js"
 import { ThemeContext } from '../../context/DarkThemeContext.jsx';
@@ -18,13 +17,12 @@ import {ArrowDataGenerator} from "../../dataGeneration/ArrowDataGenerator.jsx"
 
 import { flushSync } from 'react-dom';
 
-export function useWindowWidthLogic(setCubeSize,setStrokeWidth,setLineWidth,setRefsReady,altoverlayRefs,cubeSizeFixed) {
+export function useWindowWidthLogic(cubeSize,setCubeSize,setStrokeWidth,setLineWidth,setRefsReady,altoverlayRefs,cubeSizeFixed) {
   
 
   const handleResize = () =>{
-
     if(!cubeSizeFixed){
-    resizeStates(setCubeSize, setStrokeWidth, setLineWidth, setRefsReady);
+    resizeStates(cubeSize,setCubeSize, setStrokeWidth, setLineWidth, setRefsReady);
     }
   }
 
@@ -36,7 +34,7 @@ export function useWindowWidthLogic(setCubeSize,setStrokeWidth,setLineWidth,setR
   
   }, []);
 
-  function resizeStates(setCubeSize,setStrokeWidth,setLineWidth,setRefsReady,cubeSize){
+  function resizeStates(cubeSize,setCubeSize,setStrokeWidth,setLineWidth,setRefsReady){
     let sizeIndex
     let cubeSizes=[120,150,200] 
     let strokeWidths=[1,1.2,1.5] 
@@ -107,7 +105,6 @@ export function GetCentersPosition(cubeSize){
       LowerEnd=EmpericalcoordOffset.length-1
       UpperEnd=EmpericalcoordOffset.length-1
     }
-
 
     let xCoordOffset=EmpericalcoordOffset[LowerEnd][0]*(1-(cubeSize%50)/50)+EmpericalcoordOffset[UpperEnd][0]*(cubeSize%50)/50
     let yCoordOffset=EmpericalcoordOffset[LowerEnd][1]*(1-(cubeSize%50)/50)+EmpericalcoordOffset[UpperEnd][1]*(cubeSize%50)/50
@@ -304,7 +301,6 @@ export function isPositionLeft(Center1,SquareColors){
       return PositionLeft
   }
 
-
 //Sorts colorIndexList on Center,PositionLeft,PositionRight
 export function sortCenterLeftRight(index,SquareColors){
   // console.log("sortCenterLeftRight",index,SquareColors)  
@@ -331,7 +327,6 @@ export function sortCenterLeftRight(index,SquareColors){
     }
     return returnedvalue
   }
-
 
 export function sortPointsList(colorIndexList){
   colorIndexList.forEach(list=>{
@@ -371,7 +366,6 @@ export function sortPointsList(colorIndexList){
     return colorIndexList
 }
 
-
 export function Connect2Points(centerx,centery,centerx2,centery2,lineWidth,arrowTipBoolean){
 
   let Correction=(centery2-centery)>0? 90:-90
@@ -405,7 +399,6 @@ export function Connect2Points(centerx,centery,centerx2,centery2,lineWidth,arrow
   return [path,angle,centerx2,centery2,distance]
   }
 
-
 export function CalculatePointsDistance(centerx,centery,centerx2,centery2){
 
   let distance= ((centerx-centerx2)**2+(centery-centery2)**2)**(1/2)
@@ -431,7 +424,6 @@ export function convert2CentersToCoordinates(Center1,Center2,cubeSize){
   
     return {centerx,centery,centerx2,centery2}
 }
-
 
 export function Connect2Centers(PointsInfo,CenterIndex,cubeSize,lineWidth ){
 
@@ -467,7 +459,6 @@ export function Connect2Centers(PointsInfo,CenterIndex,cubeSize,lineWidth ){
 
   return tempConnectingLinesDict
 }
-
 
 
 export function ArrowBarMovement(PointsInfo,Center1Used,Center2Used,Center3Used,cubeSize,lineWidth){
@@ -629,4 +620,7 @@ function CenterNewPosition(PointsInfo,EndLocationIndex,index){
   }
   return [NewCenter1,NewCenter2]
 }
+
+
+
 

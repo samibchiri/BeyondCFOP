@@ -110,7 +110,7 @@ export function ArrowDataGenerator({newAlg,tempoll,setCaseClicked,onError,onSucc
 // oll={}
 // oll["id"]="OLL 57-0"
 // chosenAlg="F R U R' U' F'"
-console.log("Run Function")
+
     
 const [pathArrowList, setPathArrowList] = useState([]);
 const [angleList, setAngleList] = useState([]);
@@ -239,6 +239,14 @@ useEffect(() => {
 
 
 //Initialize scramble
+db.olls
+  .where("ollNumber")
+  .equals(1)
+  .toArray()
+  .then(arr => {
+    console.log("DB Array:", arr.sort(sortOlls));
+  });
+  
 useEffect(() => {
     if (!(dbOllCaseSet?.length>0) && chosenAlg!=null){
         console.log("Returned, no db")
@@ -269,7 +277,7 @@ useEffect(() => {
             setScramble(currentalg.algs[currentAlgIndexRef] + CornerPermutations[scrambleIndex.current]); 
         }
            
-    }, 200);
+    }, 2000);
     
     let alg1=currentalg.algs[0]
     let alg2=currentalg.algs[1]
@@ -374,7 +382,7 @@ useEffect(() => {
     if(currentAlgIndexRef==0){
         setBarMovements([["Full"],["Back"],["Front"],["Left"],["Right"],["Diag"]])
     }
-  },200);
+  },2000);
 
   return () => clearTimeout(timeout);
 }, [scramble]);

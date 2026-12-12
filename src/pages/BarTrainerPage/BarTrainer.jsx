@@ -383,8 +383,9 @@ export default function BarTrainer(){
                             oll={oll}
                             pll={""}
                             permIndex={0}
-                            cpEasyWanted={false}
-                            cpSameOppWanted={!cpSameOpp}
+                            cpWanted={cpSameOpp?"SameOpp":false}
+                            // cpEasyWanted={false}
+                            // cpSameOppWanted={!cpSameOpp}
                             barMovementWanted={false}
                             cubeSize={cubeSize}
                             setCubeSize={setCubeSize}
@@ -412,8 +413,9 @@ export default function BarTrainer(){
                             oll={oll}
                             pll={""}
                             permIndex={1}
-                            cpEasyWanted={false}
-                            cpSameOppWanted={!cpSameOpp}
+                            cpWanted={cpSameOpp?"SameOpp":false}
+                            // cpEasyWanted={false}
+                            // cpSameOppWanted={!cpSameOpp}
                             barMovementWanted={false}
                             cubeSize={cubeSize}
                             setCubeSize={setCubeSize}

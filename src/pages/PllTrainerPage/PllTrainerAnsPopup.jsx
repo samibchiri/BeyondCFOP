@@ -19,8 +19,8 @@ import BarPersevationOverlay from "../../1OllBarInfo.jsx";
 import NavCpBar from "./PllTrainerNavCpBar.jsx";
 
 
-function ShowPllFullHint({alg,pll, cpEasyWanted, cpSameOpp, cubeSizeFixed, cubeSize, setCubeSize, onClose,algCasesSet}){
-      console.log("Showing PllCard",[alg,pll, cpEasyWanted, cpSameOpp, cubeSizeFixed, cubeSize, setCubeSize, onClose,algCasesSet])
+function ShowPllFullHint({alg,pll, cpWanted, cpSameOpp, cubeSizeFixed, cubeSize, setCubeSize, onClose,algCasesSet}){
+      console.log("Showing PllCard",[alg,pll, cpSameOpp, cubeSizeFixed, cubeSize, setCubeSize, onClose,algCasesSet])
 
     const {swapOllsAlgnumber,createOllEmptySlot } = useOll();
 
@@ -358,7 +358,7 @@ function ShowPllFullHint({alg,pll, cpEasyWanted, cpSameOpp, cubeSizeFixed, cubeS
                      <div className="d-flex justify-content-center">
 
                      
-                        <Cp6Grid oll={alg} cubeSize={200} setCubeSize={setCubeSize} cpEasyWanted={true} cpSameOppWanted={false}></Cp6Grid>
+                        <Cp6Grid oll={alg} cubeSize={200} setCubeSize={setCubeSize} cpWanted={"cpEasy"}></Cp6Grid>
                     </div>
                 </Modal.Body>
             
@@ -389,8 +389,9 @@ function ShowPllFullHint({alg,pll, cpEasyWanted, cpSameOpp, cubeSizeFixed, cubeS
                                         oll={alg}
                                         pll={""}
                                         permIndex={1}
-                                        cpEasyWanted={cpEasyWanted}
-                                        cpSameOppWanted={!cpSameOpp}
+                                        cpWanted={cpSameOpp?"SameOpp":cpEasyWanted?"cpEasy":false}
+                                        // cpEasyWanted={cpEasyWanted}
+                                        // cpSameOppWanted={!cpSameOpp}
                                         barMovementWanted={false}
                                         cpWanted={"cpEasy"}
                                         cubeSize={cubeSize}
@@ -407,9 +408,10 @@ function ShowPllFullHint({alg,pll, cpEasyWanted, cpSameOpp, cubeSizeFixed, cubeS
                                         oll={alg}
                                         pll={""}
                                         permIndex={1}
-                                        cpEasyWanted={cpEasyWanted}
-                                        cpSameOppWanted={!cpSameOpp}
-                                        cpWanted={"cpEasy"}
+                                        cpWanted={cpSameOpp?"SameOpp":cpEasyWanted?"cpEasy":false}
+                                        // cpEasyWanted={cpEasyWanted}
+                                        // cpSameOppWanted={!cpSameOpp}
+                                        // cpWanted={"cpEasy"}
                                         barMovementWanted={false}
                                         cubeSize={cubeSize}
                                         setCubeSize={setCubeSize}

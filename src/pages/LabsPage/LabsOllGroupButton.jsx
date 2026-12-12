@@ -107,8 +107,9 @@ export function LabsOllAlgButton({onClick,cellNumber, ollNumber, algNumber, text
                         oll={""}
                         pll={alg}
                         permIndex={1}
-                        cpEasyWanted={false}
-                        cpSameOppWanted={false}
+                        cpWanted={false}
+                        // cpEasyWanted={false}
+                        // cpSameOppWanted={false}
                         barMovementWanted={false}
                         cpWanted={"cpEasy"}
                         cubeSize={80}

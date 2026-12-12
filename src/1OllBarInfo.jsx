@@ -1,4 +1,3 @@
-
 //import arrowOllSet from "./data/arrowOllSet.js";
 
 import arrowOllSet from "./data/arrowOllSet copy.js"
@@ -23,9 +22,9 @@ import {useWindowWidthLogic,GetCentersPosition,addInformationToColorIndexList,ge
   CalculatePointsDistance, convert2CentersToCoordinates, Connect2Centers,getCirclePath,ArrowBarMovement} from "./pages/BarPersevationPage/BarPersevationLogic.jsx"
 import arrowsInfoGen from "./1OllArrowCpInfo"
 
-export function BarPersevationOverlay({oll,pll,permIndex,cpWanted,cpEasyWanted,cpSameOppWanted,barMovementWanted,cubeSize,setCubeSize,cubeSizeFixed, labsPageTrue,view}){
+export function BarPersevationOverlay({oll,pll,permIndex,cpWanted,barMovementWanted,cubeSize,setCubeSize,cubeSizeFixed, labsPageTrue,view}){
  
-  console.log("BarPersInfo",cpWanted,oll,pll,permIndex,cpEasyWanted,cpSameOppWanted,barMovementWanted,cubeSize,setCubeSize,cubeSizeFixed, labsPageTrue,view)
+  console.log("BarPersInfo",cpWanted,oll,pll,permIndex,barMovementWanted,cubeSize,setCubeSize,cubeSizeFixed, labsPageTrue,view)
  
   let T_Perm="R U R' U' R' F R2 U' R' U' R U R' F'"
   let PermTable=[0,5,1,2,3,4]
@@ -60,7 +59,7 @@ const noMovementCenterRef = useRef(
 // if(!cubeSizeFixed){
 // useWindowWidthLogic(setCubeSize,setStrokeWidth,setLineWidth,setRefsReady,cubeSize);
 // }
-useWindowWidthLogic(setCubeSize,setStrokeWidth,setLineWidth,setRefsReady,cubeSize,cubeSizeFixed);
+useWindowWidthLogic(cubeSize,setCubeSize,setStrokeWidth,setLineWidth,setRefsReady,cubeSize,cubeSizeFixed);
 
 const Scale=13.1/0.15740740740740744/150*cubeSize
 
@@ -69,7 +68,6 @@ const Scale=13.1/0.15740740740740744/150*cubeSize
   
   let Y_Perm="F R U' R' U' R U R' F' R U R' U' R' F R F'"
   let F_Perm="R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R"
-
 
   let CornerPermutations=["",T_Perm, "U2"+T_Perm   ,"U"+T_Perm,"U'"+T_Perm,Y_Perm]
   //let CornerPermutations=["","", "","","",""]
@@ -87,9 +85,7 @@ const Scale=13.1/0.15740740740740744/150*cubeSize
     const {darkMode}= useContext(ThemeContext)
     
 
-
 let Centers= GetCentersPosition(cubeSize)
-
 
 function GetBarsIndices(OllIndex,PermIndex){
   
@@ -105,6 +101,8 @@ function GetBarsIndices(OllIndex,PermIndex){
     }
     let container= containerparent.querySelector("div")
     let ContainerSvg = container.querySelector('svg');
+    ContainerSvg = containerparent.querySelector("svg");
+    console.log("ContainerParent",containerparent.outerHTML);
   if (!ContainerSvg) {
     console.warn('GetBarsIndices: no svg inside container', container);
     return ["","red"]
@@ -147,14 +145,12 @@ function GetBarsIndices(OllIndex,PermIndex){
   let colorList=["#00d800","orange","#1f51ff","red","yellow"]
   let contrastingcolorList=["rgba(13, 139, 13, 1)","rgba(255, 128, 1, 1)","rgba(0, 71, 204, 1)","rgba(207, 1, 1, 1)","yellow"]
 
-
   //Put information of each piece in colorIndexList
   //Every array in colorIndexList forms a side after doing OLL
   
   //each colorIndexList[i,j]= [currentIndex,futureIndex,color,Points]
 
   colorIndexList=addInformationToColorIndexList(oll.piecesMovement,newSquaresColors,newCombinedSquaresList,colorIndexList)
-
 
     console.log("HelpME",colorIndexList)
    colorIndexList.forEach(list=>{
@@ -288,6 +284,7 @@ function GetBarsIndices(OllIndex,PermIndex){
       ConnectingLines[i]["centerCircle"]=circlePath
       ConnectingLines[i]["arrow"]=ArrowBarMovement(colorIndexList[i],Center1Used,Center2Used,Center3Used,cubeSize,lineWidth)
 
+      
       for(let j=0;j<3;j++){
         let currentIndex=colorIndexList[i][j].currentIndex
         let NewIndex=colorIndexList[i][j].futureIndex //j=0 is center, j=1/2 are left/right centers
@@ -459,7 +456,6 @@ function drawSmallCircle(x,y,radius){
 
 }
 
-
 //Calculate Outer Outline
 function CalculateNewOutline(PointList,strokeWidth,index){
 
@@ -559,7 +555,6 @@ function CalculateSlope(x1,y1,x2,y2,strokeWidth,averagex,averagey){
   return [slope,c]
 }
 
-
 function CalculateNewCoordinates(c1,slope1,c2,slope2,x1,x2,strokeWidth,averagex,outerCenterBoolean){
 
   let interceptx=(c2-c1)/(slope1-slope2)
@@ -590,36 +585,55 @@ function CalculateNewCoordinates(c1,slope1,c2,slope2,x1,x2,strokeWidth,averagex,
   return [interceptx,y]
 }
 
-const setOverlayRef = (el,index)=> {
+// const setOverlayRef = (el,index)=> {
 
 
+//   altoverlayRefs.current = el;
 
+//   console.log("ELOL",el,oll,refsReady)
+//   if (el && oll){
+//     if(!refsReady){
+//       setRefsReady(true);
+//     }
+//   } 
+// };
+
+const setOverlayRef = (el) => {
   altoverlayRefs.current = el;
-
-  if (el && oll){
-    if(!refsReady){
-      setRefsReady(true);
-    }
-  } 
 };
 
 // compute overlayPaths after refs mount; run this AFTER refsReady becomes true
-useLayoutEffect(() => {
-  let paths
-  if (!refsReady) return;
-  try {
-    paths =  GetBarsIndices(0, 0) || ["", "none"];
+// useLayoutEffect(() => {
+//   let paths
+//   if (!refsReady) return;
+//   try {
+//     paths =  GetBarsIndices(0, 0) || ["", "none"];
         
-      } catch (err) {
-        console.error('GetBarsIndices error for idx',0 ,0, err)
-        return ["","none"];
-      }
+//       } catch (err) {
+//         console.error('GetBarsIndices error for idx',0 ,0, err)
+//         return ["","none"];
+//       }
 
 
+//   setOverlayPaths(paths);
+//   setPathCalculated(true);
+// }, [refsReady,cubeSize]);
+useLayoutEffect(() => {
+  if (!altoverlayRefs.current || !oll) return;
 
-  setOverlayPaths(paths);
-  setPathCalculated(true);
-}, [refsReady,cubeSize]);
+  setPathCalculated(false);
+
+  try {
+    const paths = GetBarsIndices(0, 0);
+    setOverlayPaths(paths || []);
+    setPathCalculated(true);
+  } catch (err) {
+    console.error("GetBarsIndices error:", err);
+    setOverlayPaths([]);
+    setPathCalculated(false);
+  }
+}, [oll?.id, oll?.algs, pll, permIndex, cubeSize]);
+
 
 
 //Calculate inner outline
@@ -782,10 +796,8 @@ function verifyAndUpdateExcludeBarInput(inputString,OllIndex,oll){
   const sortedOld = [...oll.difficultCenters].sort((a,b) => a-b);
   const sortedNew = [...testList].sort((a,b) => a-b);
 
-
   const isDifferent = sortedOld.length !== sortedNew.length || 
                       sortedOld.some((val, idx) => val !== sortedNew[idx]);
-
 
   if (isDifferent) {
     updateDifficultCenters(oll,testList)
@@ -813,7 +825,6 @@ async function updateDifficultColors(oll,newDifficultColors){
 const updatedOll = await db.olls.get(oll.id);
 }
 
-
 function correctAlgString(inputstring){
   //Remove brackets () and []
   inputstring = inputstring.replace(/[()\[\]]/g, "");
@@ -835,7 +846,6 @@ function correctAlgString(inputstring){
   return newinputstring
 
 }
-
 
 let OllLists=[oll]
 let PermIndex=0
@@ -963,7 +973,7 @@ return (
                       </>
                       )
                   }
-                  {oll&& arrowsInfoGen(oll,permIndex,cubeSize,cpWanted,cpEasyWanted,cpSameOppWanted).map((arrow, i) => (
+                  {oll&& arrowsInfoGen(oll,permIndex,cubeSize,cpWanted).map((arrow, i) => (
                   <svg
                   key={i}
                   width="100%"
@@ -986,7 +996,6 @@ return (
                     </div>
   }  
 
-
   { oll && !labsPageTrue && (
     <>
                     <div className="RecCont"  ref={(el)=> setOverlayRef(el,0)}> 
@@ -999,6 +1008,8 @@ return (
                     ></CaseImage>
                     
                     <div  className='CpRecOverlay' style={{height:`${cubeSize*160/200+10}px`,width:`${cubeSize*160/200+9}px`,marginTop:`${-21+cubeSize/10}px`}}>
+                       {console.log("Yerrr",overlayPaths,refsReady,pathCalculated,barMovementWanted,oll)}
+                   
                       {
                       pathCalculated && barMovementWanted &&(
                       <>
@@ -1105,7 +1116,7 @@ return (
                       </>
                       )
                   }
-                  {arrowsInfoGen(oll,permIndex,cubeSize,cpWanted,cpEasyWanted,cpSameOppWanted).map((arrow, i) => (
+                  {arrowsInfoGen(oll,permIndex,cubeSize,cpWanted).map((arrow, i) => (
                   <svg
                   key={i}
                   width="100%"
@@ -1131,7 +1142,6 @@ return (
     </>
   )}
 
-
   </>
 
 )
@@ -1139,3 +1149,6 @@ return (
 }
 
 export default BarPersevationOverlay
+
+
+

@@ -356,8 +356,9 @@ function ShowBarFullHint({alg,pll, sixGridWanted,cpEasyWanted, cpSameOpp, cubeSi
                                 oll={alg}
                                 pll={""}
                                 permIndex={1}
-                                cpEasyWanted={cpEasyWanted}
-                                cpSameOppWanted={!cpSameOpp}
+                                cpWanted={cpSameOpp?"SameOpp":cpEasyWanted?"cpEasy":false}
+                                // cpEasyWanted={cpEasyWanted}
+                                // cpSameOppWanted={!cpSameOpp}
                                 barMovementWanted={false}
                                 cpWanted={"cpEasy"}
                                 cubeSize={cubeSize}
@@ -372,8 +373,9 @@ function ShowBarFullHint({alg,pll, sixGridWanted,cpEasyWanted, cpSameOpp, cubeSi
                                 oll={alg}
                                 pll={""}
                                 permIndex={1}
-                                cpEasyWanted={cpEasyWanted}
-                                cpSameOppWanted={!cpSameOpp}
+                                cpWanted={cpSameOpp?"SameOpp":cpEasyWanted?"cpEasy":false}
+                                // cpEasyWanted={cpEasyWanted}
+                                // cpSameOppWanted={!cpSameOpp}
                                 barMovementWanted={false}
                                 cpWanted={"cpEasy"}
                                 cubeSize={cubeSize}

@@ -238,7 +238,13 @@ export default function CpTrainerPage(){
     const handleAlgCardShown = (alg) => {
         console.log("HandleShown")
         console.log(alg)
-        setShowPopUpCard([alg])
+        if(showPopUpCard.length>0){
+            setShowPopUpCard([])
+        }
+        else{
+            setShowPopUpCard([alg])
+        }
+     
     }
 
     useEffect(()=> {
@@ -383,20 +389,22 @@ export default function CpTrainerPage(){
                             oll={oll}
                             pll={""}
                             permIndex={0}
-                            cpEasyWanted={false}
-                            cpSameOppWanted={!cpSameOpp}
+                            cpWanted={cpSameOpp?"SameOpp":false}
+                            // cpEasyWanted={false}
+                            // cpSameOppWanted={!cpSameOpp}
                             cpWanted={"cpEasy"}
                             barMovementWanted={false}
                             cubeSize={cubeSize}
                             setCubeSize={setCubeSize}
                             cubeSizeFixed={true}
+                            view={"plan"}
                             />
                         }
                         </div>
                         
                         <div className="CubeTrainContMiddle">
-                            <div style={{height:"2rem", width:"50px"}}></div>
-                            <div style={{height:"300px", width:"50px", display:"flex", alignItems:"center"}}>
+                            <div style={{height:"2rem", width:"100%"}}></div>
+                            <div style={{height:"300px", width:"100%", display:"flex", justifyContent:"center",alignItems:"center"}}>
                                 <div onClick={() => { handleAlgCardShown(oll) }} className={`hintAfterTrainAnswerButton active`}>
                                         <FaIcon icon="question" style={{scale:"1.7"}} ></FaIcon>
                                 </div>
@@ -411,8 +419,9 @@ export default function CpTrainerPage(){
                             oll={oll}
                             pll={""}
                             permIndex={1}
-                            cpEasyWanted={false}
-                            cpSameOppWanted={!cpSameOpp}
+                            cpWanted={cpSameOpp?"SameOpp":false}
+                            // cpEasyWanted={false}
+                            // cpSameOppWanted={!cpSameOpp}
                             barMovementWanted={false}
                             cpWanted={"cpEasy"}
                             cubeSize={cubeSize}
@@ -471,8 +480,7 @@ export default function CpTrainerPage(){
                 
             </div>
 
-              {showPopUpCard.length > 0 && <Bar6Grid alg={showPopUpCard[0]} pll={""} cpEasyWanted={true}
-                            cpSameOpp={!cpSameOpp}
+              {showPopUpCard.length > 0 && <Bar6Grid alg={showPopUpCard[0]} pll={""} cpWanted={"cpEasy"}
                             barMovementWanted={false} cubeSizeFixed={true} cubeSize={250} setCubeSize={setCubeSize} onClose={() => setShowPopUpCard([])} algCasesSet={algCasesSet} />}
  </>
 }
