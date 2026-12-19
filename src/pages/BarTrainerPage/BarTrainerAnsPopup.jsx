@@ -345,7 +345,7 @@ function ShowBarFullHint({alg,pll, sixGridWanted,cpEasyWanted, cpSameOpp, cubeSi
                     R U R' U' R U2 R'
                 </div>
             </Modal.Header>
-            <Modal.Body className="text-center">
+            <Modal.Body className="text-center d-flex justify-content-center align-items-center">
              {/* <Modal.Body> */}
              
                     <div className="Cube2Grid">

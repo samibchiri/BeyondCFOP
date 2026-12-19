@@ -4,7 +4,7 @@ import './styling/index.css'
 import AppLayout from './layout/AppLayout.jsx'
 import CornerPermutationPage from './pages/CpPage/CornerPermutationPage.jsx'
 import BarPersevation from './pages/BarPersevationPage/BarPersevationPage.jsx'
-import BarTrainer from './pages/BarTrainerPage/BarTrainer.jsx'
+import BarTrainerPage from './pages/BarTrainerPage/BarTrainerPage.jsx'
 import NotFoundPage from './pages/NotFoundPage/NotFoundPage.jsx'
 import {Navigate, RouterProvider } from 'react-router-dom'
 

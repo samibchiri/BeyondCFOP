@@ -141,23 +141,23 @@ export function LabsCell({celltype,cellNumber,cells,setCells,unlinkable,linkedWi
         const pllList = [
             "E",
             "Ua",
-            "Ra",
-            "T",
+            "F",
+            "Ja",
             "Ga",
             "Na",
             "Ub",
-            "Rb",
-            "F",
+            "T",
+            "Jb",
             "Gb",
             "Nb",
             "H",
-            "Ja",
             "Aa",
+            "Ra",
             "Gc",
             "V",
             "Z",
-            "Jb",
             "Ab",
+            "Rb",
             "Gd",
             "Y",
             "",
@@ -1873,7 +1873,9 @@ export function LabsCell({celltype,cellNumber,cells,setCells,unlinkable,linkedWi
                                     cpWanted={cells[cellNumber].ollRec!="Bar Movement"?cells[cellNumber].ollRec!=""?cells[cellNumber].ollRec:false:false}
                                     cubeSize={cubeSize}
                                     setCubeSize={setCubeSize}
-                                    cubeSizeFixed={true}
+                                    // cubeSizeIntervals={cubeSizeIntervals}
+                                    // cubeSizeBreakPoints={cubeSizeBreakPoints}
+                                    cubeSizeFixed={false}
                                     labsPageTrue={true}
                                     view={cells[cellNumber].view}
                                     />

@@ -1,0 +1,846 @@
+
+import React, { useContext, useState, useEffect,useRef } from "react"; // removed 'use'
+import { FaChevronDown, FaChevronRight } from 'react-icons/fa';
+import CaseImage from "../../components/Oll/cubing/cubeImage.jsx";
+
+import TestPage from '../TestPage/TestPage.jsx';
+import CornerPermutationPage from '../CpPage/CornerPermutationPage.jsx';
+//import ArrowDataGenerator from '../../dataGeneration/ArrowDataGenerator.jsx'
+import cpllCaseSet from "../../data/cpllCaseSet.js";
+import eollCaseSet from "../../data/eollCaseSet.js";
+import epllCaseSet from "../../data/epllCaseSet.js";
+import f2lCaseSet from "../../data/f2lCaseSet.js";
+import ocllCaseSet from "../../data/ocllCaseSet.js";
+import ollCaseSet from "../../data/ollCaseSet.js";
+import pllCaseSet from "../../data/pllCaseSet.js";
+import BarPersevation from '../BarPersevationPage/BarPersevationPage.jsx';
+import ShowBarFullHint from "./BarTrainerAnsPopup.jsx";
+import ShowPllFullHint from "../PllTrainerPage/PllTrainerAnsPopup.jsx";
+// Bootstrap CSS fir-st
+import 'bootstrap/dist/css/bootstrap.min.css';
+import 'bootstrap/dist/js/bootstrap.bundle.min.js';
+import { FaIcon } from '../../assets/fontAwesome.js';
+
+// Your custom CSS after Bootstrap
+import '../../styling/App.css';
+import '../../styling/index.css';
+import '../../styling/PopUp.css';
+
+import { useLiveQuery } from "dexie-react-hooks";
+import { db } from '../../data/NewGeneratedData/db.js';
+
+import {sortOlls} from "../../context/OllContext.jsx"
+
+import { ThemeContext } from '../../context/DarkThemeContext.jsx';
+import ShowAlgCard from "../TrainSelectPage/cardPopUp.jsx";
+import Bar6Grid from "../BarPersevationPage/Bar6Grid.jsx";
+
+import Stopwatch from '../../components/Train/Stopwatch.jsx';
+
+import BarPersevationOverlay from "../../1OllBarInfo.jsx";
+import { useWindowWidthLogic } from "../BarPersevationPage/BarPersevationLogic.jsx";
+
+import { useNavigate } from "react-router-dom";
+import useWindowDimensions from "../../hooks/useWindowDimensions.jsx";
+
+export default function BarTrainerPage(){
+    const { darkMode } = useContext(ThemeContext)
+    const [caseClicked, setCaseClicked] = useState(false)
+    const [buttonClicked, setButtonClicked] = useState(false)
+    const [cpClicked, setCpClicked] = useState(false)
+    const [barClicked, setBarClicked] = useState(false)
+    const [caseItem, setCaseItem] = useState()
+    const [showPopUpCard, setShowPopUpCard] = useState([])
+
+    const navigate = useNavigate();
+    
+    const buttonStyle = {
+        width: "85%",
+        height: "15vh",
+        minHeight: "100px",
+        color: darkMode ? "#ffffffff" : "#000000ff", // dark text for light grey, white text for dark
+
+
+
+
+    };
+
+    const BackButtonstyle = {
+        width: "75px",
+        height: "40px",
+        alignItems: "center",
+        fontWeight: "bold",
+        borderWidth: "2px",
+
+    }
+
+    const HintButtonstyle = {
+        width: "75px",
+        height: "40px",
+        alignItems: "center",
+        fontWeight: "bold",
+        borderWidth: "2px",
+        
+    }
+
+    const ContinueButtonstyle = {
+        alignItems: "center",
+        fontWeight: "bold",
+        borderWidth: "2px",
+        height: "50px",
+    }
+
+
+    const tableCellDark = {
+        backgroundColor: "#ffffff"
+    }
+
+    const tableCellLight = {
+        backgroundColor: "#000000"
+
+    }
+
+      const dbOllCaseSet = useLiveQuery(()=>{
+            
+              return db.olls.where("ollNumber").equals(randomOllNumber).toArray().then(arr => arr.sort(sortOlls));;
+            },[]
+          );
+    
+
+    
+    const [selectedCaseSet, setSelectedCaseSet] = useState(ollCaseSet)
+
+    let AllCases = [cpllCaseSet, eollCaseSet, epllCaseSet, f2lCaseSet, ocllCaseSet, ollCaseSet, pllCaseSet]
+
+    let dCrossShown = true
+
+    const { xs } = useWindowDimensions();
+    const cubeImageSize = xs ? "100" : "120";
+
+    const [cubeSize, setCubeSize] = useState(200);
+    const [popupCubeSize, setPopupCubeSize] = useState(200)
+    console.log("CuSize",cubeSize)
+    const [openGroups, setOpenGroups] = useState({});
+    const [selectedAlg, setSelectedAlg] = useState([])
+    const [algCasesSet, setAlgCasesSet] = useState(ollCaseSet)
+    const [AlgGroups, setAlgGroups] = useState([]);
+
+    const [cpSameOpp,setCpSameOpp] = useState(false)
+    const [recAnswered,setRecAnswered] = useState(false)
+    const [hintDisabled, setHintDisabled] = useState(false)
+    const [barConnectHintNum, setBarConnectHintNum]= useState(0)
+
+    // const [randomOllNumber,setRandomOllNumber]=useState(Math.ceil(Math.random() * 57))
+    const [randomOllNumber,setRandomOllNumber]=useState(27)
+    const [ollAlgNumber,setOllAlgNumber]=useState(0)
+    // const [randomPllNumber,setRandomPllNumber]=useState(Math.floor(Math.random() * 21))
+    const [randomPllNumber,setRandomPllNumber]=useState(0)
+    const [pllAlgNumber,setPllAlgNumber]=useState(0)
+    
+    const [showQuestion, setShowQuestion] = useState(false)
+    const [startTimer, setStartTimer] = useState(false)
+    const [stopTimer, setStopTimer] = useState(false);
+    const [resetTimer, setResetTimer] = useState(false)
+    const [stopTime, setStopTime] = useState(0)
+    
+    const CheckButtonRef = useRef(null);
+    const ContinueButtonAutofocusRef = useRef(null);
+    const CheckButtonAutofocusRef =useRef(null)
+
+    const userAnswersRef = useRef(null);
+    const [testScore, setTestScore]= useState(null)
+    const questionNumRef = useRef(0);
+    const TestAnswersRef = useRef(        //Score, Time, Situation, Oll, OllAlgNumber, Pll, PllAlgNumber,BackgroundColor
+        Array.from({ length: 20 }, () => [null, null, null, null, null, null, null, null])
+    );
+    const allScoreRef= useRef(Array.from({ length: 20 }, () => [null]))
+    const allTimeRef= useRef(Array.from({ length: 20 }, () => [null]))
+        
+
+    const AUFIndex= useRef(2)
+    
+    
+    let pllIndexDict = {
+        0: "H",
+        1: "Ua",
+        2: "Ub",
+        3: "Z",
+        4: "E",
+        5: "Na",
+        6: "Nb",
+        7: "V",
+        8: "Y",
+        9: "Aa",
+        10: "Ab",
+        11: "F",
+        12: "Ja",
+        13: "Jb",
+        14: "Ga",
+        15: "Gb",
+        16: "Gc",
+        17: "Gd",
+        18: "Ra",
+        19: "Rb",
+        20: "T"
+    };
+    
+        useEffect(() => {
+            if (recAnswered) {
+                const timer = setTimeout(() => {
+                        ContinueButtonAutofocusRef.current?.focus();
+                }, 500);
+    
+                return () => clearTimeout(timer);
+            }
+            
+        }, [recAnswered]);
+    
+        useEffect(()=>{
+            // console.log("ChangedRecAnswered2",stopTime)
+                // if(cpPositionRef.current){
+                //     userAnswersRef.current= cpPositionRef.current.value.toLowerCase()
+                // }
+                if(stopTime>0){
+    
+                
+                console.log("ChangedRecAnswered",AUFIndex.current,stopTime,userAnswersRef.current)
+                // randomPllNumber = Math.floor(Math.random() * 21);
+    
+            
+    
+                let BackgroundColorDict = {
+                    0: "rgb(206, 45, 45)",
+                    5: "rgb(197, 134, 17",
+                    10: "rgb(29, 148, 62)",
+                }
+                let BackgroundColor = BackgroundColorDict[testScore]
+                                                                //Score, Time, Situation, Oll, OllAlgNumber, Pll, PllAlgNumber,BackgroundColor
+                console.log("StoredPll",randomPllNumber,pllIndexDict[randomPllNumber])
+                TestAnswersRef.current[questionNumRef.current] = [testScore,stopTime,AUFIndex.current, randomOllNumber, ollAlgNumber, randomPllNumber, pllAlgNumber,BackgroundColor];
+                allScoreRef.current[questionNumRef.current]=testScore
+                allTimeRef.current[questionNumRef.current]=stopTime
+                console.log("StoredTestAns",TestAnswersRef.current)
+                questionNumRef.current+=1
+
+                setStopTime(0)
+                setTestScore(null)
+            }
+        },[testScore])
+
+    let oll = dbOllCaseSet?dbOllCaseSet[0]:""
+    let altOll = dbOllCaseSet?dbOllCaseSet?.[1]:""
+
+    let pll=pllCaseSet.cases[randomPllNumber].algs[0]
+    
+    let diagPlls=["E","Na","Nb","V","Y"]
+    if(pllCaseSet.cases[randomPllNumber].group=="EPLL"){
+        AUFIndex.current=0
+    }
+    else if(diagPlls.includes(pllCaseSet.cases[randomPllNumber].name.split(" ")[0])){
+        AUFIndex.current=1
+    }
+    else{
+        //See HandleContinueClicked
+    }
+
+     const ComputeAvgArray = ((array,sliceLength)=>{
+
+        let slicedArr = [...array].slice(0, sliceLength);
+
+        let average = slicedArr.length > 0? slicedArr.reduce((sum, num) => sum + num, 0) / slicedArr.length: 0;
+        if(sliceLength==0){
+            average=0
+        }
+        return average
+    })
+
+    useEffect(()=>{
+        setCaseItem(pllCaseSet)
+    },[])
+
+
+    const handleSubmitClicked=(score)=>{
+        setTestScore(score)
+        setStartTimer(true)
+        setRecAnswered(false)
+        setResetTimer(true)
+        console.log("SetBarConnectHintNum")
+        setBarConnectHintNum(0)
+
+        if(questionNumRef.current==20){
+            //Store Answer
+            handleBackClicked()
+        }
+
+    }
+
+    const toggleSelectedAlg = (alg => {
+
+
+
+        if (!(selectedAlg.includes(alg))) {
+            setSelectedAlg((prev) => [...prev, alg])
+        }
+        else {
+            setSelectedAlg((prev) => [...prev].filter(item => item !== alg))
+        }
+
+    })
+
+    const CheckGroupSelected = (group) => {
+
+        let ChosenGroupAlgs = []
+
+        algCasesSet.cases.forEach((alg) => {
+            if (alg.group == group) {
+                ChosenGroupAlgs.push(alg)
+            }
+        })
+        const GroupAlgsInSelected = ChosenGroupAlgs.every((alg) => selectedAlg.includes(alg))
+
+        return GroupAlgsInSelected
+    }
+    const toggleSelectedAlgGroup = (group => {
+
+
+        let ChosenGroupAlgs = []
+
+        algCasesSet.cases.forEach((alg) => {
+            if (alg.group == group) {
+                ChosenGroupAlgs.push(alg)
+            }
+        })
+        console.log("Groups")
+        console.log(ChosenGroupAlgs)
+        const GroupAlgsInSelected = ChosenGroupAlgs.every((alg) => selectedAlg.includes(alg))
+        if (GroupAlgsInSelected) {
+            setSelectedAlg((prev) => prev.filter((item) => !ChosenGroupAlgs.includes(item)))
+        }
+        else {
+
+            let AlgsToAdd = ChosenGroupAlgs.filter((item) => !selectedAlg.includes(item))
+
+
+            setSelectedAlg((prev) => [...prev, ...AlgsToAdd])
+        }
+        console.log(selectedAlg)
+    })
+
+
+    const toggleGroup = (group) => {
+        setOpenGroups((prev) => {
+
+
+            if (!(group in openGroups)) {
+
+                return { ...prev, [group]: true };
+            }
+            else {
+                return { ...prev, [group]: !prev[group] }
+            }
+
+        })
+
+    };
+
+
+    const AreAllAlgsChecked = () => {
+        if (!algCasesSet) return false;
+        return algCasesSet.cases.every(alg => selectedAlg.includes(alg))
+
+    }
+
+
+    const CheckAllAlgs = () => {
+
+        if (AreAllAlgsChecked()) {
+            setSelectedAlg([])
+        }
+        else {
+            setSelectedAlg([...algCasesSet.cases])
+        }
+    }
+
+    const DissableLearnBtn = () => {
+
+        if (selectedAlg.length > 0) {
+            return false
+        }
+        else {
+            return true
+        }
+    }
+
+
+    const DissableTestBtn = () => {
+
+        if (selectedAlg.length > 1) {
+            return false
+        }
+        else {
+            return true
+        }
+    }
+    const handleAlgCardShown = (alg) => {
+        console.log("HandleShown",alg)
+        // console.log(alg)
+        if(showPopUpCard.length>0){
+            setShowPopUpCard([])
+        }
+        else{
+            setShowPopUpCard([alg])
+        }
+     
+    }
+
+    useEffect(()=> {
+        if(caseItem){
+            if(caseItem.details.id="oll"){
+                setSelectedCaseSet({
+                    dbOllCaseSet,
+                    details: {
+                        id: "oll"
+                    }
+                });
+            }
+            else{
+                setSelectedCaseSet(caseItem)
+            }
+        setOpenGroups([])
+        setSelectedAlg([])
+        setAlgCasesSet(caseItem)
+        setAlgGroups([... new Set(caseItem.cases.map(alg => alg.group))])
+        }
+    },[caseItem,dbOllCaseSet])
+
+    const handleAlgCaseSetClicked = (caseItem) => {
+        console.log("Case",dbOllCaseSet)
+        setCaseClicked(!caseClicked)
+        if(caseItem.details.id="oll"){
+            setSelectedCaseSet({
+                dbOllCaseSet,
+                details: {
+                    id: "oll"
+                }
+            });
+        }
+        else{
+            setSelectedCaseSet(caseItem)
+        }
+        
+        setOpenGroups([])
+        setSelectedAlg([])
+        setAlgCasesSet(caseItem)
+        setAlgGroups([... new Set(caseItem.cases.map(alg => alg.group))])
+    }
+
+    const TestButtonClick = () => {
+        setCaseClicked(prev => !prev)
+        setButtonClicked(prev => !prev)
+
+    }
+
+    const handleBackClicked = ()=>{
+        navigate("/train")
+    }
+
+    const handleHintClicked = ()=>{
+        setCpSameOpp(!cpSameOpp)
+        setBarConnectHintNum(prev => prev + 1)
+    }
+    
+
+     const TestBackClick = () => {
+        setButtonClicked(prev => !prev)
+        setCaseClicked(true)
+    }
+
+
+
+    
+    const ScrambleDetails = {
+        id: "oll",
+        title: "OLL",
+        subTitle: "Full OLL",
+        view: "plan",
+        numCases: 57,
+    }
+    const ScrambleVisualizerDetails = {
+        id: "oll",
+        title: "OLL",
+        subTitle: "Full OLL",
+        view: "plan",
+        stage: "cross",
+        numCases: 57,
+    }
+
+    let scramble = "F L2 U2 L2 R2 B2 L2 U2 R2 F R2 F U L' F R2 B2 F2 R2 U' B D2 L"
+    // let oll = dbOllCaseSet?dbOllCaseSet[0]:""
+    console.log("Oll",oll)
+    let j=0
+
+    let cubeSizeIntervals= [150,200,250]
+    let cubeSizeBreakPoints= [600,1000,80000]
+
+    let popupCubeSizeIntervals= [100,150,200]
+    let popupCubeSizeBreakPoints= [600,1200,80000]
+
+    const handleResize = useWindowWidthLogic(
+        cubeSize,
+        setCubeSize,
+        null,
+        null,
+        null,
+        false,
+        cubeSizeIntervals,
+        cubeSizeBreakPoints
+    );
+    // useWindowWidthLogic(popupCubeSize,setPopupCubeSize,null,null,null,false,popupCubeSizeIntervals,popupCubeSizeBreakPoints);
+
+    useEffect(() => {
+    console.log("barConnectHintNum changed:", barConnectHintNum);
+}, [barConnectHintNum]);
+
+    console.log("Popupcubesize",popupCubeSize)
+    return <>
+            <div className='TestContainersCont'>
+
+                <div className='Timercontainer '>
+                    <div className='TestButtonsCont row align-items-center d-flex alignItems:"center"'>
+                        <div style={{ height: "50px", alignItems: "center" }} className='col p-0 d-flex'>
+                            <button onClick={() => { handleBackClicked() }}
+                                className={`${darkMode ? "btn-dark border-3 btn-back-dark" : "btn-secondary border-3 border-dark btn-back-light"} border border-2 btn `}
+                                style={{
+                                    ...BackButtonstyle,
+
+                                    "--bs-border-style": "solid",
+                                    "--bs-border-color": "white",
+                                    "--bs-btn-hover-border-color": "red",
+                                    "--bs-btn-focus-border-color": "red",
+                                    "--bs-btn-active-border-color": "red",
+                                }}
+                            >
+                                Back
+                            </button>
+                        </div>
+                        {/* <div className='col p=0 d-flex justify-content-end'>
+                            <button
+                                className={`${darkMode ? "btn-dark border-3 btn-back-dark" : "btn-secondary border-3 border-dark btn-back-light"} border border-2 btn `}
+                                style={{
+                                    ...BackButtonstyle,
+
+                                    "--bs-border-style": "solid",
+                                    "--bs-border-color": "white",
+                                    "--bs-btn-hover-border-color": "red",
+                                    "--bs-btn-focus-border-color": "red",
+                                    "--bs-btn-active-border-color": "red",
+
+                                }}
+                            >
+                                Skip
+                            </button>
+                        </div> */}
+                    </div>
+
+<div className="TrainResultContGrid">
+        <div className="TrainContsGrid">
+                    <div className="TrainCont">
+                        <h3 className="OllText">Oll 21-1</h3>
+                        <h3 className='AlgText'> {"R U R' U' R U2 R'"}</h3>
+
+                        <Stopwatch setStopTime={setStopTime} StartTimer={startTimer} setStartTimer={setStartTimer} stopTimer={stopTimer} setStopTimer={setStopTimer} InputRef={CheckButtonRef} 
+                        onAnswerSubmit={(answer, time) => {
+                            userAnswersRef.current = answer;
+                            setStopTime(time);
+                            setRecAnswered(true);
+                            setTestScore(null)
+                            setBarConnectHintNum(0)
+                        }} resetTimer={resetTimer}></Stopwatch>
+
+                    </div>
+                                {//${darkMode ? "btn-dark border-3 btn-back-dark" : "btn-secondary border-3 border-dark btn-back-light"} border border-2 btn }}
+}
+                    {/* <div className={` ${recAnswered?"CubeTrainContGrid":"CubeTrainCont"}`}>
+                     */}
+                     <div className={`CubeTrainContGrid`}>
+                                                             
+                                                                {
+                                                                <h3 style={{visibility: recAnswered ? "visible" : "hidden" }}>Your Answer</h3>}
+                                                                <div style={{ height: "100%" }} className="d-flex justify-content-center align-items-center">
+                                                                {dbOllCaseSet && oll && <BarPersevationOverlay
+                                                                     oll={!showQuestion ? {...oll, algs: ""} : oll}
+                                                                    pll={!showQuestion?" ":null}
+                                                                    pllNumber={randomPllNumber}
+                                                                    pllAlgNumber={0}
+                                                                    permIndex={userAnswersRef.current?CpLocIndexDict[userAnswersRef.current]:0}
+                                                                    cpWanted={""}
+                                                                    // cpEasyWanted={false}
+                                                                    // cpSameOppWanted={!cpSameOpp}
+                                                                    barMovementWanted={true}
+                                                                    barConnectHintNum={barConnectHintNum}
+                                                                    setHintDisabled={setHintDisabled}
+                                                                    cubeSize={cubeSize}
+                                                                    setCubeSize={setCubeSize}
+                                                                    cubeSizeFixed={false}
+                                                                    view={"plan"}
+                                                                    cubeSizeIntervals={cubeSizeIntervals}
+                                                                    cubeSizeBreakPoints={cubeSizeBreakPoints}
+                                                                    />
+                                                                }
+                                                                </div>
+                                                                { <div></div>}
+                                                             
+                                                                {<div></div>}
+                    
+                                                                { <div style={{visibility: recAnswered ? "visible" : "hidden", height: "100%" }} className="CubeTrainContMiddle">
+                                                                    {/* <div style={{height:"2rem", width:"100%"}}></div> */}
+                                                                    <div style={{height:"fit-content", width:"100%", display:"flex", justifyContent:"center",alignItems:"center"}}>
+                                                                        <div onClick={() => { handleAlgCardShown(oll) }} className={`hintAfterTrainAnswerButton active`}>
+                                                                                <FaIcon icon="question" style={{scale:"1.7"}} ></FaIcon>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>}
+                                                                { <div></div>}
+                                                             
+                                                             
+                                                                
+                                                           
+                                                                    { <div style={{visibility: recAnswered ? "visible" : "hidden" }}>
+                                                                <h3>Correct Answer</h3>
+                                                                <h4>Pll: {pllIndexDict[randomPllNumber]}</h4></div>}
+                                                                <div style={{visibility: recAnswered ? "visible" : "hidden" , height: "100%" }} className="d-flex justify-content-center align-items-center">
+                                                               
+                                                                {
+                                                                    recAnswered && dbOllCaseSet && oll && <BarPersevationOverlay
+                                                                     oll={{...oll, algs: ""}}
+                                                                    pll={!showQuestion?" ":null}
+                                                                    pllNumber={randomPllNumber}
+                                                                    pllAlgNumber={pllAlgNumber}
+                                                                    permIndex={userAnswersRef.current?CpLocIndexDict[userAnswersRef.current]:0}
+                                                                    // cpEasyWanted={false}
+                                                                    // cpSameOppWanted={!cpSameOpp}
+                                                                    barMovementWanted={false}
+                                                                    cpWanted={""}
+                                                                    cubeSize={cubeSize}
+                                                                    setCubeSize={setCubeSize}
+                                                                    cubeSizeFixed={false}
+                                                                    view={"plan"}
+                                                                    cubeSizeIntervals={cubeSizeIntervals}
+                                                                    cubeSizeBreakPoints={cubeSizeBreakPoints}
+                                                                    />
+                                                                }
+                                                                </div>
+                                                               
+                                                                {<div></div>}
+                                                        </div>
+                <div className="TrainInputCont">
+                    <div>
+
+                    </div>
+                    <div>
+                        {/* {!recAnswered && <input type="text" wrap="soft"  rows="2" className="TrainInputRec" placeholder="Enter Bar Position: (F/S, L/A, R/D, B/W) "/>
+                            }      */}
+                        {
+                            showQuestion && !recAnswered && 
+                            <div className="d-flex align-items-center justify-content-center">
+                                
+                                <button 
+                                autoFocus
+                                ref={CheckButtonAutofocusRef}
+                                onClick={() => {CheckButtonRef.current=true,setTestScore(null);setStopTimer(true); setRecAnswered(true); setStartTimer(false)}}
+                                className={`${darkMode ? "btn-dark border-3 btn-back-dark" : "btn-secondary border-3 border-dark btn-back-light"} border border-2 btn `}
+                                    style={{
+                                        ...ContinueButtonstyle,
+
+                                        "--bs-border-style": "solid",
+                                        "--bs-border-color": "white",
+                                        "--bs-btn-hover-border-color": "red",
+                                        "--bs-btn-focus-border-color": "red",
+                                        "--bs-btn-active-border-color": "red",
+                                    }}>
+                                    <h3 title="Press Enter" className="ContinueRecTrainCont">Check</h3>
+                                </button>
+                            </div>
+                        }  
+                        {!showQuestion && 
+                    <div className="d-flex align-items-center justify-content-center">
+                                
+                                <button 
+                                autoFocus
+                                onClick={() => {console.log("StartTT1");setStartTimer(true); setShowQuestion(true); }}
+                                                   
+                                className={`${darkMode ? "btn-dark border-3 btn-back-dark" : "btn-secondary border-3 border-dark btn-back-light"} border border-2 btn `}
+                                    style={{
+                                        ...ContinueButtonstyle,
+
+                                        "--bs-border-style": "solid",
+                                        "--bs-border-color": "white",
+                                        "--bs-btn-hover-border-color": "red",
+                                        "--bs-btn-focus-border-color": "red",
+                                        "--bs-btn-active-border-color": "red",
+                                    }}>
+                                    <h3 className="ContinueRecTrainCont">Start</h3>
+                                </button>
+                            </div>}
+                        {
+                            recAnswered && 
+                            <div className="d-grid gap-3 d-md-flex justify-content-md-center">
+                                 <button
+                                onClick={() => { handleSubmitClicked(0)}}
+                                
+                                className={`${darkMode ? "btn-dark border-3 btn-back-dark" : "btn-secondary border-3 border-dark btn-back-light"} border border-2 btn `}
+                                    style={{
+                                        ...ContinueButtonstyle,
+
+                                        "--bs-border-style": "solid",
+                                        "--bs-border-color": "white",
+                                        "--bs-btn-hover-border-color": "red",
+                                        "--bs-btn-focus-border-color": "red",
+                                        "--bs-btn-active-border-color": "red",
+                                    }}>
+                                    <h3  title="Press Q" className="ContinueRecTrainCont">Bad</h3>
+                                </button>
+
+                                 <button
+                                onClick={() => {handleSubmitClicked(5)}}
+                                
+                                className={`${darkMode ? "btn-dark border-3 btn-back-dark" : "btn-secondary border-3 border-dark btn-back-light"} border border-2 btn `}
+                                    style={{
+                                        ...ContinueButtonstyle,
+
+                                        "--bs-border-style": "solid",
+                                        "--bs-border-color": "white",
+                                        "--bs-btn-hover-border-color": "red",
+                                        "--bs-btn-focus-border-color": "red",
+                                        "--bs-btn-active-border-color": "red",
+                                    }}>
+                                    <h3 title="Press W"className="ContinueRecTrainCont">Ok</h3>
+                                </button>
+
+                                <button
+                                ref={ContinueButtonAutofocusRef}
+                                onClick={() => { handleSubmitClicked(10)}}
+                                onKeyUp={(e) => {
+                                    if (e.code === "Enter"||e.code=="KeyE") {
+                                        handleSubmitClicked(10)
+                                    }
+                                    if (e.code=="KeyQ") {
+                                        handleSubmitClicked(0)
+                                    }
+                                    if (e.code=="KeyW") {
+                                        handleSubmitClicked(5)
+                                    }
+                                }}
+                                className={`${darkMode ? "btn-dark border-3 btn-back-dark" : "btn-secondary border-3 border-dark btn-back-light"} border border-2 btn `}
+                                    style={{
+                                        ...ContinueButtonstyle,
+
+                                        "--bs-border-style": "solid",
+                                        "--bs-border-color": "white",
+                                        "--bs-btn-hover-border-color": "red",
+                                        "--bs-btn-focus-border-color": "red",
+                                        "--bs-btn-active-border-color": "red",
+                                    }}>
+                                    <h3 title="Press E/Enter" className="ContinueRecTrainCont">Good</h3>
+                                </button>
+                            </div>
+                        }  
+                    </div>
+                    {showQuestion && (
+                        <div>
+                            <button onClick={() => { handleHintClicked() }}
+                                    disabled={hintDisabled}
+                                    className={`${darkMode ? "btn-dark border-3 btn-back-dark" : "btn-secondary border-3 border-dark btn-back-light"} border border-2 btn `}
+                                    style={{
+                                        ...HintButtonstyle,
+
+                                    "--bs-border-style": "solid",
+                                    "--bs-border-color": "white",
+                                    "--bs-btn-hover-border-color": "red",
+                                    "--bs-btn-focus-border-color": "red",
+                                    "--bs-btn-active-border-color": "red",
+                                }}
+                            >
+                                Hint
+                            </button>
+                    </div>)}
+
+                
+
+                </div>
+                </div>
+                <div className="CubeTestCont">
+                    <div className="TestQuestionCont">
+                                <h3 style={{fontSize:"1rem"}}>Score</h3>
+                            <div>
+                                <h3 style={{fontSize:"1rem"}}>Average</h3>
+                            </div>     
+                            <div >
+                                <h3 style={{fontSize:"1.5rem"}}>{questionNumRef.current}/{TestAnswersRef.current.length}</h3>
+                            </div>
+                             <div className="TestScoreAndAverageCont">
+                                <div>
+                                    <h3 style={{fontSize:"1.5rem"}}>{(ComputeAvgArray(allScoreRef.current,questionNumRef.current)*10).toFixed(0)}%</h3>
+                                </div>
+                                <div>
+                                    <h3 style={{fontSize:"1.5rem"}}>{(Math.floor(ComputeAvgArray(allTimeRef.current,questionNumRef.current) / 10) / 100).toFixed(2)}s</h3>
+                                </div>
+                            </div>           
+                    </div>
+                <div className="CubeTestContGrid">
+                
+                
+                    {[...TestAnswersRef.current].reverse().map((answer,i)=>{
+                        //Score, Time, Situation, Oll, OllAlgNumber, Pll, PllAlgNumber,BackgroundColor
+                        return  <> {answer[0]!=null &&
+                        <div className={"SmallCubeCont"}>
+                        <div className="TestCaseCubeCont">
+                            <BarPersevationOverlay
+                                // oll={{...oll, algs: answer[3]}}
+                                // pll={!showQuestion ? "" : pll}
+                                // pll={answer[4]}
+                                ollNumber={answer[3]}
+                                ollAlgNumber={answer[4]}
+                                pllNumber={answer[5]}
+                                pllAlgNumber={answer[6]}
+                                permIndex={AUFIndex.current}
+                                cpWanted={""}
+                                // cpEasyWanted={false}
+                                // cpSameOppWanted={!cpSameOpp}
+                                barMovementWanted={false}
+                                barConnectHintNum={false}
+                                // setHintDisabled={setHintDisabled}
+                                cubeSize={70}
+                                setCubeSize={setCubeSize}
+                                cubeSizeFixed={false}
+                                view={"plan"}
+                                cubeSizeIntervals={cubeSizeIntervals}
+                                cubeSizeBreakPoints={cubeSizeBreakPoints}
+                                />
+                
+                        </div>
+                        <div style={{backgroundColor:`${answer[7]}`}} className={"TestCasePLL"}>
+                            <h3>{pllIndexDict[answer[5]]}</h3>
+                        </div>
+                        <div className={"TestCaseTime"}>
+                            <h3>{(Math.floor(answer[1] / 10) / 100).toFixed(2)} s</h3>
+                        </div>
+                
+                    </div>}
+                    </>
+                
+                    })}
+                
+                </div>
+                </div>
+                </div>
+                </div>
+            </div>
+
+              {/* {showPopUpCard.length > 0 && <ShowBarFullHint alg={showPopUpCard[0]} pll={""} cpWanted={"cpEasy"}
+                            barMovementWanted={false} cubeSizeFixed={false} cubeSize={popupCubeSize} setCubeSize={setCubeSize} onClose={() => setShowPopUpCard([])} algCasesSet={algCasesSet} />} */}
+                 {showPopUpCard.length > 0 && <ShowPllFullHint oll={showPopUpCard[0]} AUFIndex={AUFIndex} pll={""} altOll={altOll} cpWanted={"SameOpp"}
+                            barMovementWanted={false} cubeSizeFixed={false} cubeSize={popupCubeSize} setCubeSize={setPopupCubeSize} onClose={() => setShowPopUpCard([])} algCasesSet={algCasesSet} />}
+   
+ </>
+}

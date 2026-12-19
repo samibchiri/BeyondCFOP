@@ -6,7 +6,7 @@ import BarPersevationOverlay from "../../1OllBarInfo.jsx";
 
 
 
-function Cp6Grid({oll,cubeSize,setCubeSize,cpEasyWanted,cpSameOppWanted}){
+function Cp6Grid({oll,cubeSize,setCubeSize,cubeSizeFixed,cpWanted}){
 
 
 let T_Perm="R U R' U' R' F R2 U' R' U' R U R' F'"
@@ -25,6 +25,8 @@ const ScrambleVisualizerDetails={
     stage:"cross",
     numCases: 57,
 }
+
+console.log("CpError",cubeSizeFixed,cubeSize)
 
 
 return (
@@ -101,11 +103,11 @@ return (
                                                             permIndex={j}
                                                             // cpEasyWanted={cpEasyWanted}
                                                             // cpSameOppWanted={cpSameOppWanted}
-                                                            cpWanted={"cpEasy"}
+                                                            cpWanted={cpWanted}
                                                             barMovementWanted={false}
                                                             cubeSize={cubeSize}
                                                             setCubeSize={setCubeSize}
-                                                            cubeSizeFixed={false}
+                                                            cubeSizeFixed={cubeSizeFixed}
                                                             view={"plan"}
                                                             />
                                                     </div>

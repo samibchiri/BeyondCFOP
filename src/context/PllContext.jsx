@@ -131,3 +131,10 @@ export const PllProvider = ({ children }) => {
 export function sortPlls(a, b) {
   return a.pllNumber - b.pllNumber || a.algNumber - b.algNumber;
 }
+
+export async function getSpecificPll(pllNumber, algNumber) {
+    return await db.plls
+        .where("[pllNumber+algNumber]")
+        .equals([pllNumber, algNumber])
+        .first();
+}

@@ -19,11 +19,16 @@ import BarPersevationOverlay from "../../1OllBarInfo.jsx";
 import NavCpBar from "./PllTrainerNavCpBar.jsx";
 
 
-function ShowPllFullHint({alg,pll, cpWanted, cpSameOpp, cubeSizeFixed, cubeSize, setCubeSize, onClose,algCasesSet}){
-      console.log("Showing PllCard",[alg,pll, cpSameOpp, cubeSizeFixed, cubeSize, setCubeSize, onClose,algCasesSet])
+function ShowPllFullHint({oll,AUFIndex,pll, altOll, cpWanted, cpSameOpp, cubeSizeFixed, cubeSize, setCubeSize, onClose,algCasesSet}){
+      console.log("Showing PllCard",[oll,pll, altOll, cubeSizeFixed, cubeSize, setCubeSize, onClose,algCasesSet])
 
     const {swapOllsAlgnumber,createOllEmptySlot } = useOll();
 
+    let pllPreAUF=["","","U2","U","U'",""]
+    let PermTable=[0,5,1,2,3,4]
+    let AUF=pllPreAUF[PermTable[AUFIndex]]
+    
+    pll="R U R' U' R' F R2 U' R' U' R U R' F'"
         
     const [editClick1,setEditClick1]= useState(false)
     const [editClick2,setEditClick2]= useState(false)
@@ -31,9 +36,7 @@ function ShowPllFullHint({alg,pll, cpWanted, cpSameOpp, cubeSizeFixed, cubeSize,
     const [editedAlg2,setEditedAlg2]=useState([])
     const [existPrevAlg,setExistPrevAlg]= useState(false)
 
-    const [showCpGrid,setShowCpGrid]= useState(true)
-    const [showAltBarClicked,setShowAltBarClicked]= useState(false)
-
+    const [showPllGrid,setShowPllGrid]= useState("Cp")
     // let handleSwapClicked= useRef(false)
     const [handleSwapClicked, setHandleSwapClicked] = useState(false);
     
@@ -41,7 +44,7 @@ function ShowPllFullHint({alg,pll, cpWanted, cpSameOpp, cubeSizeFixed, cubeSize,
 
     let AlgVersions = useLiveQuery(()=>{
             
-              return db.olls.where("ollNumber").equals(alg.ollNumber).toArray().then(arr => [...arr].sort(sortOlls));;
+              return db.olls.where("ollNumber").equals(oll.ollNumber).toArray().then(arr => [...arr].sort(sortOlls));;
             },[]
           );
 
@@ -339,26 +342,26 @@ function ShowPllFullHint({alg,pll, cpWanted, cpSameOpp, cubeSizeFixed, cubeSize,
     return (
         <>
 
-        {showCpGrid &&
+        {showPllGrid=="Cp" &&
 
             <Modal centered className="ModalPopUpSmall" show={true} onHide={onClose}
             dialogClassName="alg-modal-dialog"
         contentClassName="alg-modal-content"
         style={{ "--modal-height": "750px" }}>
                 <Modal.Header className="justify-content-center">
-                    <Modal.Title className="popUpTitle">{alg.name}</Modal.Title>
+                    <Modal.Title className="popUpTitle">{oll.name}</Modal.Title>
                     <div className="popUpSubtitle">
                             R U R' U' R U2 R'
                         </div>
                 </Modal.Header>
                 <Modal.Body className="text-center">
 
-                         <NavCpBar showCpGrid={showCpGrid} setShowCpGrid={setShowCpGrid} showAltBarClicked={showAltBarClicked} setShowAltBarClicked={setShowAltBarClicked}></NavCpBar>
+                         <NavCpBar showPllGrid={showPllGrid} setShowPllGrid={setShowPllGrid} altOll={altOll}></NavCpBar>
                      
                      <div className="d-flex justify-content-center">
 
                      
-                        <Cp6Grid oll={alg} cubeSize={200} setCubeSize={setCubeSize} cpWanted={"cpEasy"}></Cp6Grid>
+                        <Cp6Grid oll={oll} cubeSize={200} setCubeSize={setCubeSize} cpWanted={"SameOpp"}></Cp6Grid>
                     </div>
                 </Modal.Body>
             
@@ -366,34 +369,34 @@ function ShowPllFullHint({alg,pll, cpWanted, cpSameOpp, cubeSizeFixed, cubeSize,
 
         }
 
-        {!showCpGrid && 
+        {showPllGrid!="Cp" && 
         <Modal centered className="ModalPopUpSmall" show={true} onHide={onClose}
                 dialogClassName="alg-modal-dialog"
               contentClassName="alg-modal-content"
               style={{ "--modal-height": "750px" }}>
                     <Modal.Header className="justify-content-center">
-                        <Modal.Title className="popUpTitle">{alg.name}</Modal.Title>
+                        <Modal.Title className="popUpTitle">{oll.name}</Modal.Title>
                         <div className="popUpSubtitle">
                             R U R' U' R U2 R'
                         </div>
                     </Modal.Header>
                     <Modal.Body className="text-center">
                      {/* <Modal.Body> */}
-                     <NavCpBar showCpGrid={showCpGrid} setShowCpGrid={setShowCpGrid} showAltBarClicked={showAltBarClicked} setShowAltBarClicked={setShowAltBarClicked}></NavCpBar>
+                     <NavCpBar showPllGrid={showPllGrid} setShowPllGrid={setShowPllGrid} altOll={altOll}></NavCpBar>
                      
                             <div className="d-flex justify-content-center">
                             <div className="Cube2Grid">
                                 <div>
-                                    <h2 className="OllCpLocation">Jb-Perm</h2>
+                                    <h2 className="OllCpLocation"> {AUF!==""?`(${AUF})`:""} Jb-Perm</h2>
                                 <BarPersevationOverlay
-                                        oll={alg}
-                                        pll={""}
-                                        permIndex={1}
-                                        cpWanted={cpSameOpp?"SameOpp":cpEasyWanted?"cpEasy":false}
+                                        oll={oll}
+                                        pll={pll+AUF}
+                                        permIndex={AUFIndex}
+                                        cpWanted={cpWanted}
                                         // cpEasyWanted={cpEasyWanted}
                                         // cpSameOppWanted={!cpSameOpp}
                                         barMovementWanted={false}
-                                        cpWanted={"cpEasy"}
+                                        cpWanted={"SameOpp"}
                                         cubeSize={cubeSize}
                                         setCubeSize={setCubeSize}
                                         cubeSizeFixed={true}
@@ -405,10 +408,10 @@ function ShowPllFullHint({alg,pll, cpWanted, cpSameOpp, cubeSizeFixed, cubeSize,
                                     
                                 <h2 className="OllCpLocation">PLL-Skip</h2>
                                 <BarPersevationOverlay
-                                        oll={alg}
+                                        oll={oll}
                                         pll={""}
                                         permIndex={1}
-                                        cpWanted={cpSameOpp?"SameOpp":cpEasyWanted?"cpEasy":false}
+                                        cpWanted={"SameOpp"}
                                         // cpEasyWanted={cpEasyWanted}
                                         // cpSameOppWanted={!cpSameOpp}
                                         // cpWanted={"cpEasy"}

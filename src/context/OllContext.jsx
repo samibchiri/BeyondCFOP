@@ -17,6 +17,19 @@ export const OllProvider = ({ children }) => {
     ),
     []
   ) ?? [];
+
+  const getSpecificOll = async (ollNumber, algNumber) => {
+    try {
+        return await db.olls
+            .where("[ollNumber+algNumber]")
+            .equals([ollNumber, algNumber])
+            .first();
+    } catch (err) {
+        console.error("Failed to get specific OLL:", err);
+        return null;
+    }
+};
+
   const getOllsByGroup = (group) => {
     return allOlls?.filter(oll => oll.group === group) ?? [];
   };

@@ -101,7 +101,7 @@ const noMovementCenterRef = useRef(
 );
 
 
-useWindowWidthLogic(setCubeSize,setStrokeWidth,setLineWidth,setRefsReady,cubeSize);
+// useWindowWidthLogic(cubeSize,setCubeSize,setStrokeWidth,setLineWidth,setRefsReady);
 
 const Scale=13.1/0.15740740740740744/150*cubeSize
 

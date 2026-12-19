@@ -7,7 +7,7 @@ import CornerPermutationPage from "./pages/CpPage/CornerPermutationPage.jsx";
 
 import BarPersevationPage from "./pages/BarPersevationPage/BarPersevationPage.jsx";
 import CpTrainer from './pages/CpTrainerPage/CpTrainerPage.jsx'
-import BarTrainer from "./pages/BarTrainerPage/BarTrainer.jsx";
+import BarTrainerPage from "./pages/BarTrainerPage/BarTrainerPage.jsx";
 import PllTrainer from "./pages/PllTrainerPage/PllTrainerPage.jsx"
 import LabsPage from "./pages/LabsPage/LabsPage.jsx";
 // import LabsPage from "./1OllArrowGen.jsx"
@@ -34,7 +34,7 @@ export const router = createHashRouter([
           { index: true, element: <HomePage /> },
           { path: "alg", element: <AlgTrainerPage /> },
           { path: "cp", element: <CpTrainer/> },
-          { path: "bar", element: <BarTrainer /> },
+          { path: "bar", element: <BarTrainerPage /> },
           { path: "pll", element: <PllTrainer/>}
         ],
       },
@@ -50,12 +50,12 @@ export const router = createHashRouter([
 
       { path: "labs", element: <LabsPage/>},
       // { path: "labs", element: <ArrowDataGenerator/>},
-      { path: "myAlgs",
-          children:[
-            {index: true, element: <ArrowDataGenerator/>},
-            // {index: true, element: <MyAlgsPage/>},
-            { path: "oll", element: <MyOllPage/>}
-          ] },
+      // { path: "myAlgs",
+      //     children:[
+      //       {index: true, element: <ArrowDataGenerator/>},
+      //       // {index: true, element: <MyAlgsPage/>},
+      //       { path: "oll", element: <MyOllPage/>}
+      //     ] },
       { path: "*", element: <NotFoundPage /> },
       // <BarOverlay
                                   

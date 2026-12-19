@@ -3,6 +3,8 @@
 import arrowOllSet from "./data/arrowOllSet copy.js"
 import { ThemeContext } from './context/DarkThemeContext.jsx';
 import {useOll} from "./context/OllContext.jsx"
+import {usePll} from "./context/PllContext.jsx";
+import { useAlgs } from "./context/AlgContext.jsx";
 import React, { useMemo, useContext,useRef, useEffect, useState, useLayoutEffect } from "react";
 import './styling/index.css'
 import { FaIcon } from './assets/fontAwesome.js';
@@ -22,28 +24,90 @@ import {useWindowWidthLogic,GetCentersPosition,addInformationToColorIndexList,ge
   CalculatePointsDistance, convert2CentersToCoordinates, Connect2Centers,getCirclePath,ArrowBarMovement} from "./pages/BarPersevationPage/BarPersevationLogic.jsx"
 import arrowsInfoGen from "./1OllArrowCpInfo"
 
-export function BarPersevationOverlay({oll,pll,permIndex,cpWanted,barMovementWanted,cubeSize,setCubeSize,cubeSizeFixed, labsPageTrue,view}){
+export function BarPersevationOverlay({oll,pll,ollNumber,ollAlgNumber,pllNumber,pllAlgNumber,permIndex,cpWanted,barMovementWanted,barConnectHintNum,setHintDisabled,cubeSize,setCubeSize,cubeSizeFixed, labsPageTrue,view,cubeSizeIntervals,cubeSizeBreakPoints}){
+  
+  if(pll===""){
+    pll=" "
+  }
+  console.log("BarPersInfo2",oll,pll,ollNumber,ollAlgNumber,pllNumber,pllAlgNumber,permIndex,barMovementWanted,cubeSize,setCubeSize,cubeSizeFixed, labsPageTrue,view)
  
-  console.log("BarPersInfo",cpWanted,oll,pll,permIndex,barMovementWanted,cubeSize,setCubeSize,cubeSizeFixed, labsPageTrue,view)
+
+
+  const [resolvedOll, setResolvedOll] = useState(oll ?? null);
+  const [resolvedPll, setResolvedPll] = useState(pll ?? null);
+  const pllWithAUF = useRef(null)
+
+  const { getSpecificOll ,allOlls, getOllsByGroup, addOllAlg, createOllEmptySlot, swapOllsAlgnumber } = useOll();
+  // const {getSpecificPll} = usePll()
+  const { data,getSpecificAlg } = useAlgs();
+
+
+  let copyBarConnectHintNum=barConnectHintNum
+  if(barConnectHintNum==null &&barConnectHintNum!=0){
+    copyBarConnectHintNum=null
+  }
+  
+
+  useEffect(() => {
+    setResolvedOll(oll ?? null);
+}, [oll]);
+useEffect(() => {
+    setResolvedPll(pll ?? null);
+}, [pll]);
+
+useEffect(() => {
+    let cancelled = false;
+
+    async function fetchCases() {
+        if (!oll && ollNumber != null && ollAlgNumber != null) {
+            const result = await getSpecificAlg("oll", ollNumber, ollAlgNumber);
+            if (!cancelled) setResolvedOll(result ?? null);
+        }
+
+        if (!pll && pllNumber != null && pllAlgNumber != null) {
+          console.log("ResolvePll",)
+            const result = await getSpecificAlg("pll", pllNumber, pllAlgNumber);
+            if (!cancelled) setResolvedPll(result?.algs ?? "");
+            
+        }
+    }
+
+    fetchCases();
+
+    return () => {
+        cancelled = true;
+    };
+}, [oll, pll, ollNumber, ollAlgNumber, pllNumber, pllAlgNumber,getSpecificAlg]);
+
+  console.log("BarPersInfo",resolvedOll,resolvedPll,permIndex,barMovementWanted,cubeSize,setCubeSize,cubeSizeFixed, labsPageTrue,view)
  
   let T_Perm="R U R' U' R' F R2 U' R' U' R U R' F'"
   let PermTable=[0,5,1,2,3,4]
-  //let pllPreAUF=["","","U2","U","U'",""]
-  let pllPreAUF=["","","","","",""]
+  let resolvedPllPreAUF=["","","","U2","U","U'"]
+  // let resolvedPllPreAUF=["","","","","",""]
 
-  pll=pllPreAUF[PermTable[permIndex]]+pll
-  //   let pllPreAUF=["","","U2"   ,"U","U'",""]
-  // pll=pllPreAUF[permIndex]+pll
+  if(resolvedPll){
+    console.log()
+    pllWithAUF.current=resolvedPllPreAUF[permIndex]+resolvedPll
+  }
+ //   let resolvedPllPreAUF=["","","U2"   ,"U","U'",""]
+  // resolvedPll=resolvedPllPreAUF[permIndex]+resolvedPll
   const [strokeWidth, setStrokeWidth] = useState(1.5);
-  const [lineWidth, setLineWidth] = useState(4);
+  const [lineWidth, setLineWidth] = useState(cubeSize/35);
   const [refsReady, setRefsReady] = useState(false);
-
-  const { allOlls, getOllsByGroup, addOllAlg, createOllEmptySlot, swapOllsAlgnumber } = useOll();
 
   // console.log("CubeSize",cubeSize)
   //const [cubeSize, setCubeSize] = useState(200);
   const altoverlayRefs = useRef([]);
   const rerenderRef = useRef(0);
+
+  const barConnectHintIndicesRef = useRef([]);
+
+  useEffect(()=>{
+      barConnectHintIndicesRef.current=[]
+  },[barConnectHintNum])
+
+  console.log("NonEmptyInfoo",barConnectHintIndicesRef.current)
 
   const [changedAlgArray,setChangedAlgArray]=useState(["","",false])
  
@@ -52,14 +116,25 @@ export function BarPersevationOverlay({oll,pll,permIndex,cpWanted,barMovementWan
   
   const [barColorsFiltered,setBarColorsFiltered]=useState([])
 
+
 const noMovementCenterRef = useRef(
   Array.from({ length: 25 }, () => [false, false])  // 25 separate [false, false] arrays
 );
 
-// if(!cubeSizeFixed){
-// useWindowWidthLogic(setCubeSize,setStrokeWidth,setLineWidth,setRefsReady,cubeSize);
-// }
-useWindowWidthLogic(cubeSize,setCubeSize,setStrokeWidth,setLineWidth,setRefsReady,cubeSize,cubeSizeFixed);
+if(!cubeSizeFixed){
+  console.log("WindowLogic",cubeSizeFixed,cubeSizeIntervals)
+  useWindowWidthLogic(cubeSize,setCubeSize,setStrokeWidth,setLineWidth,setRefsReady,false,cubeSizeIntervals,cubeSizeBreakPoints);
+}
+
+// useWindowWidthLogic(cubeSize,setCubeSize,setStrokeWidth,setLineWidth,setRefsReady,cubeSizeFixed);
+// useWindowWidthLogic(
+//   cubeSize,
+//   setCubeSize,
+//   setStrokeWidth,
+//   setLineWidth,
+//   setRefsReady,
+//   cubeSizeFixed
+// );
 
 const Scale=13.1/0.15740740740740744/150*cubeSize
 
@@ -150,7 +225,7 @@ function GetBarsIndices(OllIndex,PermIndex){
   
   //each colorIndexList[i,j]= [currentIndex,futureIndex,color,Points]
 
-  colorIndexList=addInformationToColorIndexList(oll.piecesMovement,newSquaresColors,newCombinedSquaresList,colorIndexList)
+  colorIndexList=addInformationToColorIndexList(resolvedOll.piecesMovement,newSquaresColors,newCombinedSquaresList,colorIndexList)
 
     console.log("HelpME",colorIndexList)
    colorIndexList.forEach(list=>{
@@ -185,12 +260,12 @@ function GetBarsIndices(OllIndex,PermIndex){
       //Bars can be connected if they are close to each other, 
       //or always if maxdistance is multiplied by a large number
       //Bars with hard to see pieces can be excluded with difficultCenters Array
-      console.log("Pas2",oll.difficultCenters)
+      console.log("Pas2",resolvedOll.difficultCenters)
       maxdistance=maxdistance*10
       if(colorIndexList[i][0].color!=colorIndexList[i][1].color){
         distance=10000
       }
-      else if(oll.difficultCenters.includes(colorIndexList[i][0].currentIndex)|| oll.difficultCenters.includes(colorIndexList[i][1].currentIndex)){
+      else if(resolvedOll.difficultCenters.includes(colorIndexList[i][0].currentIndex)|| resolvedOll.difficultCenters.includes(colorIndexList[i][1].currentIndex)){
         distance=10000
       }
       else{
@@ -226,7 +301,7 @@ function GetBarsIndices(OllIndex,PermIndex){
       if(colorIndexList[i][0].color!=colorIndexList[i][2].color){
         distance=10000
       }
-      else if(oll.difficultCenters.includes(colorIndexList[i][0].currentIndex) ||oll.difficultCenters.includes(colorIndexList[i][2].currentIndex)){
+      else if(resolvedOll.difficultCenters.includes(colorIndexList[i][0].currentIndex) ||resolvedOll.difficultCenters.includes(colorIndexList[i][2].currentIndex)){
         distance=10000
       }
       else{
@@ -256,7 +331,7 @@ function GetBarsIndices(OllIndex,PermIndex){
       if(colorIndexList[i][1].color!=colorIndexList[i][2].color){
         distance=10000
       }
-      else if(oll.difficultCenters.includes(colorIndexList[i][1].currentIndex)||oll.difficultCenters.includes(colorIndexList[i][2].currentIndex)){
+      else if(resolvedOll.difficultCenters.includes(colorIndexList[i][1].currentIndex)||resolvedOll.difficultCenters.includes(colorIndexList[i][2].currentIndex)){
         distance=10000
       }
       else{
@@ -328,9 +403,9 @@ function GetBarsIndices(OllIndex,PermIndex){
   //color=newSquaresColors[PermIndex]
   color="rgba(13, 139, 13, 1)"
 
-  //FinalPath stores the outline of centers,grouped by color of pllskip, later color is hardcoded as white ("rgba(248, 246, 246, 1)")
+  //FinalPath stores the outline of centers,grouped by color of resolvedPllskip, later color is hardcoded as white ("rgba(248, 246, 246, 1)")
   let finalPath=[[],[],[],[]]
-  let noMovementCenterCircle=[]
+  let noMovementCenterCircle=[[],[],[],[]]
   for (let i=0;i<4;i++){
     for (let j=0;j<3;j++){
       let currentIndex=colorIndexList[i][j].currentIndex
@@ -419,7 +494,7 @@ function GetBarsIndices(OllIndex,PermIndex){
       
         let radius=2/200*cubeSize
       let smallCirclePath=drawSmallCircle(circleX,circleY,radius)
-      noMovementCenterCircle.push(smallCirclePath)
+      noMovementCenterCircle[i]=(smallCirclePath)
     }
     }
   }
@@ -435,7 +510,7 @@ function GetBarsIndices(OllIndex,PermIndex){
     connectingLines:[],
     arrow:[],
     centerCircle:[],
-    noMovementCircle:stringNoMovementCircle,
+    noMovementCircle:noMovementCenterCircle,
     combinedColorList:combinedColorList,
 
   }
@@ -590,16 +665,23 @@ function CalculateNewCoordinates(c1,slope1,c2,slope2,x1,x2,strokeWidth,averagex,
 
 //   altoverlayRefs.current = el;
 
-//   console.log("ELOL",el,oll,refsReady)
-//   if (el && oll){
+//   console.log("ELOL",el,resolvedOll,refsReady)
+//   if (el && resolvedOll){
 //     if(!refsReady){
 //       setRefsReady(true);
 //     }
 //   } 
 // };
 
-const setOverlayRef = (el) => {
+const setOverlayRef = (el,index)=> {
+
   altoverlayRefs.current = el;
+
+  if (el && resolvedOll){
+    if(!refsReady){
+      setRefsReady(true);
+    }
+  } 
 };
 
 // compute overlayPaths after refs mount; run this AFTER refsReady becomes true
@@ -618,21 +700,84 @@ const setOverlayRef = (el) => {
 //   setOverlayPaths(paths);
 //   setPathCalculated(true);
 // }, [refsReady,cubeSize]);
-useLayoutEffect(() => {
-  if (!altoverlayRefs.current || !oll) return;
-
-  setPathCalculated(false);
-
+useEffect(() => {
+  let paths
+  if (!refsReady) return;
   try {
-    const paths = GetBarsIndices(0, 0);
-    setOverlayPaths(paths || []);
-    setPathCalculated(true);
-  } catch (err) {
-    console.error("GetBarsIndices error:", err);
-    setOverlayPaths([]);
-    setPathCalculated(false);
+    console.log("PermIndex",permIndex)
+    paths =  GetBarsIndices(0,permIndex) || ["", "none"];
+        
+      } catch (err) {
+        console.error('GetBarsIndices error for idx',0 ,0, err)
+        paths = ["","none"];
+      }
+
+  
+  console.log("FinalPaths",paths)
+
+ 
+  let NonEmptyInfo=[]
+
+  function randomSelect(array, n) {
+    let shuffled = [...array];
+
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+
+    return shuffled.slice(0, n);
+}
+if(copyBarConnectHintNum){
+
+  for(let i=0;i<5;i++){
+    console.log("ErrorLoc1",paths.connectingLines?.[i][0],paths.connectingLines?.[i][1].linePath)
+    if(paths.connectingLines?.[i][0].linePath ||paths.connectingLines?.[i][1].linePath){
+      NonEmptyInfo.push(i)
+    }
   }
-}, [oll?.id, oll?.algs, pll, permIndex, cubeSize]);
+
+  console.log("NonEmptyInfo",NonEmptyInfo.length,barConnectHintIndicesRef.current,copyBarConnectHintNum)
+  if(NonEmptyInfo.length*2<=copyBarConnectHintNum){
+    if(setHintDisabled){
+    setHintDisabled(true)
+    } 
+  }
+  
+  if(NonEmptyInfo.length>0 && copyBarConnectHintNum>0){
+    if(NonEmptyInfo.length<=copyBarConnectHintNum){
+      barConnectHintIndicesRef.current=[...NonEmptyInfo]
+      console.log("ErrorLoc2",barConnectHintIndicesRef.current)
+      copyBarConnectHintNum-=NonEmptyInfo.length
+    }
+    else{
+      let randomSampledArray=[...randomSelect(NonEmptyInfo,copyBarConnectHintNum)]
+      for(let k=0;k<randomSampledArray.length;k++){
+          if(!barConnectHintIndicesRef.current.includes(randomSampledArray[k])&& barConnectHintIndicesRef.current.length<copyBarConnectHintNum){
+            barConnectHintIndicesRef.current.push(randomSampledArray[k])
+          }
+      }
+      console.log("ErrorLoc3",barConnectHintIndicesRef.current )
+      copyBarConnectHintNum=0
+    }
+
+    
+    let randomSampledArray=[...randomSelect(NonEmptyInfo,copyBarConnectHintNum)]
+    console.log("ErrorLoc5",randomSampledArray,copyBarConnectHintNum)
+    for(let k=0;k<randomSampledArray.length;k++){
+        console.log("ErrorLoc5.1",barConnectHintIndicesRef.current,randomSampledArray[k]+5,barConnectHintIndicesRef.current.includes(randomSampledArray[k]+5),barConnectHintIndicesRef.current.length<copyBarConnectHintNum+NonEmptyInfo.length)
+        if(!barConnectHintIndicesRef.current.includes(randomSampledArray[k]+5) && barConnectHintIndicesRef.current.length<copyBarConnectHintNum+NonEmptyInfo.length){
+          barConnectHintIndicesRef.current.push(randomSampledArray[k]+5)
+        }
+    }
+    
+  }
+}
+  console.log("FinalPaths2",barConnectHintIndicesRef.current)
+
+  setOverlayPaths(paths);
+  setPathCalculated(true);
+}, [refsReady,cubeSize,barConnectHintNum]);
 
 
 
@@ -735,15 +880,15 @@ function centerOutLineInfo(IndexList){
 
 }
 
-function excludeCenters(e,OllIndex,oll){
+function excludeCenters(e,OllIndex,resolvedOll){
   if(e.key=="Enter"){
       e.preventDefault()
-      verifyAndUpdateExcludeBarInput(e.target.value,OllIndex,oll)
+      verifyAndUpdateExcludeBarInput(e.target.value,OllIndex,resolvedOll)
   }
     
 }
 
-function verifyAndUpdateExcludeBarInput(inputString,OllIndex,oll){
+function verifyAndUpdateExcludeBarInput(inputString,OllIndex,resolvedOll){
   console.log("verifyAndUpdateExcludeBarInput",inputString)
   let testList=[]
   try{
@@ -789,40 +934,40 @@ function verifyAndUpdateExcludeBarInput(inputString,OllIndex,oll){
   }
   catch (error){
     console.error(error)
-    document.getElementById(`barExcludeCenters-${OllIndex}`).value=oll.difficultCenters
+    document.getElementById(`barExcludeCenters-${OllIndex}`).value=resolvedOll.difficultCenters
     
   }
 
-  const sortedOld = [...oll.difficultCenters].sort((a,b) => a-b);
+  const sortedOld = [...resolvedOll.difficultCenters].sort((a,b) => a-b);
   const sortedNew = [...testList].sort((a,b) => a-b);
 
   const isDifferent = sortedOld.length !== sortedNew.length || 
                       sortedOld.some((val, idx) => val !== sortedNew[idx]);
 
   if (isDifferent) {
-    updateDifficultCenters(oll,testList)
+    updateDifficultCenters(resolvedOll,testList)
     
   }
 }
 
-async function updateDifficultCenters(oll,newDifficultCenters){
-  let ollToChange= await db.olls.get(oll.id)
+async function updateDifficultCenters(resolvedOll,newDifficultCenters){
+  let ollToChange= await db.olls.get(resolvedOll.id)
   if(!ollToChange){
     return
   }
-  await db.olls.update(oll.id, {difficultCenters:newDifficultCenters})
-  const updatedCount = await db.olls.update(oll.id, { difficultCenters: newDifficultCenters });
-const updatedOll = await db.olls.get(oll.id);
+  await db.olls.update(resolvedOll.id, {difficultCenters:newDifficultCenters})
+  const updatedCount = await db.olls.update(resolvedOll.id, { difficultCenters: newDifficultCenters });
+const updatedOll = await db.olls.get(resolvedOll.id);
 }
 
-async function updateDifficultColors(oll,newDifficultColors){
-  let ollToChange= await db.olls.get(oll.id)
+async function updateDifficultColors(resolvedOll,newDifficultColors){
+  let ollToChange= await db.olls.get(resolvedOll.id)
   if(!ollToChange){
     return
   }
-  await db.olls.update(oll.id, {difficultColors:newDifficultColors})
-  const updatedCount = await db.olls.update(oll.id, { difficultColors: newDifficultColors });
-const updatedOll = await db.olls.get(oll.id);
+  await db.olls.update(resolvedOll.id, {difficultColors:newDifficultColors})
+  const updatedCount = await db.olls.update(resolvedOll.id, { difficultColors: newDifficultColors });
+const updatedOll = await db.olls.get(resolvedOll.id);
 }
 
 function correctAlgString(inputstring){
@@ -847,28 +992,29 @@ function correctAlgString(inputstring){
 
 }
 
-let OllLists=[oll]
-let PermIndex=0
+let OllLists=[resolvedOll]
+// let PermIndex=0
 // console.log("Nothing.",pathCalculated,labsPageTrue)
 return (
   
   <>
 
-  {labsPageTrue &&
+  {labsPageTrue && resolvedPll &&
 
     
     <div className="RecCont"  ref={(el)=> setOverlayRef(el,0)}> 
                    
                     <CaseImage
                         size={cubeSize}
-                        alg={(pll).replace(/\s+/g, "")+" y2"}
+                        alg={(pllWithAUF.current).replace(/\s+/g, "")+" y2"}
                         caseSetDetails={ScrambleVisualizerDetails}
                         co="40"
                     ></CaseImage>
 
                     <div  className='CpRecOverlay' style={{height:`${cubeSize*160/200+10}px`,width:`${cubeSize*160/200+9}px`,marginTop:`${-21+cubeSize/10}px`}}>
                       {
-                      pathCalculated && barMovementWanted && oll &&(
+                      pathCalculated && barMovementWanted && resolvedOll &&(
+                      // pathCalculated && barConnectWanted && resolvedOll &&(
                       <>
                       
                       {
@@ -892,7 +1038,7 @@ return (
                       <svg id="SmallCirclePath" style={{height:`${cubeSize*160/200+10}px`,width:`${cubeSize*160/200+10}px`,zIndex: "100",position:"absolute"}}>
 
                         <path
-                            d={overlayPaths?.noMovementCircle||""}
+                            d={overlayPaths?.noMovementCircle[i]||""}
                             fill={"black"}
                             stroke="rgba(255, 255, 255, 1)"
                             strokeWidth="0.5"
@@ -904,7 +1050,7 @@ return (
                         ))}
 
                         {
-                          Array.from({length:5},(_,i)=>i).map(i=>(
+                          Array.from({length:4},(_,i)=>i).map(i=>(
                           <>
                           {Array.from({ length: 2 }, (_, j) => j).map(j => (
                         <>
@@ -973,7 +1119,7 @@ return (
                       </>
                       )
                   }
-                  {oll&& arrowsInfoGen(oll,permIndex,cubeSize,cpWanted).map((arrow, i) => (
+                  {resolvedOll&& arrowsInfoGen(resolvedOll,permIndex,cubeSize,cpWanted).map((arrow, i) => (
                   <svg
                   key={i}
                   width="100%"
@@ -996,28 +1142,33 @@ return (
                     </div>
   }  
 
-  { oll && !labsPageTrue && (
+{console.log("Barpers3",resolvedOll?.algs,pllWithAUF.current)}
+  {!labsPageTrue && resolvedOll && resolvedPll&&(
     <>
                     <div className="RecCont"  ref={(el)=> setOverlayRef(el,0)}> 
                     
                     <CaseImage
                         size={cubeSize}
-                        alg={(oll.algs+" "+pll).replace(/\s+/g, "")+" y2"}
+                        alg={(resolvedOll.algs+" "+pllWithAUF.current).replace(/\s+/g, "")+" y2"}
                         caseSetDetails={ScrambleVisualizerDetails}
                         co="40"
                     ></CaseImage>
                     
                     <div  className='CpRecOverlay' style={{height:`${cubeSize*160/200+10}px`,width:`${cubeSize*160/200+9}px`,marginTop:`${-21+cubeSize/10}px`}}>
-                       {console.log("Yerrr",overlayPaths,refsReady,pathCalculated,barMovementWanted,oll)}
+                       {console.log("Yerrr",overlayPaths,refsReady,pathCalculated,barMovementWanted,resolvedOll)}
                    
                       {
                       pathCalculated && barMovementWanted &&(
+                      // pathCalculated && barConnectHintNum &&(                      
                       <>
+                      {console.log("NoMovCircle",!copyBarConnectHintNum,barMovementWanted)}
                       
-                      {
+                      {barMovementWanted &&
                         //In this array to prevent outline from overlapping with connecting lines
                         Array.from({ length: 5 }, (_, i) => i).map(i => (
+                          barConnectHintIndicesRef.current.includes(i) && 
                         <>
+
                         <svg style={{position:"absolute"}}id="GoodLine" width="100%" height="100%">
                           
                           <path
@@ -1031,11 +1182,12 @@ return (
                             filter="url(#shadow)"
                           />
                       </svg>
+                  
 
                       <svg id="SmallCirclePath" style={{height:`${cubeSize*160/200+10}px`,width:`${cubeSize*160/200+10}px`,zIndex: "100",position:"absolute"}}>
 
                         <path
-                            d={overlayPaths?.noMovementCircle||""}
+                            d={overlayPaths?.noMovementCircle[i]||""}
                             fill={"black"}
                             stroke="rgba(255, 255, 255, 1)"
                             strokeWidth="0.5"
@@ -1047,11 +1199,12 @@ return (
                         ))}
 
                         {
-                          Array.from({length:5},(_,i)=>i).map(i=>(
+                          Array.from({length:4},(_,i)=>i).map(i=>(
                           <>
                           {Array.from({ length: 2 }, (_, j) => j).map(j => (
                         <>
-                        
+                        {console.log("2ConnectingLines",copyBarConnectHintNum==null,overlayPaths?.connectingLines?.[i][j].linePath)}
+                        {(copyBarConnectHintNum===null || barConnectHintIndicesRef.current.includes(i)) && //Can use to disable colors of connecting lines
                         <svg style={{position:"absolute"}}id="ConnectingLines" width="100%" height="100%" >
                           
                           <path
@@ -1066,7 +1219,7 @@ return (
                             transform={`rotate(${overlayPaths?.connectingLines?.[i][j].lineRotation || "0"} ${overlayPaths?.connectingLines?.[i][j].lineRotationCoordX ||"0"} ${overlayPaths?.connectingLines?.[i][j].lineRotationCoordY ||"0"})`}
                           />
                           
-                      </svg>
+                      </svg>}
                       </>
                       ))} 
                       </>
@@ -1075,7 +1228,9 @@ return (
                         {
                         
                       Array.from({ length: 5 }, (_, i) => i).map(i => (
-                        <>                            
+                        <>                   
+                        {console.log("ArrowPath",overlayPaths?.arrow?.[i].arrowPath)}
+                        { (copyBarConnectHintNum==null ||  barConnectHintIndicesRef.current.includes(i+5)) && //Can be used to disable arrow of color       
                           <svg style={{position:"absolute"}}id="PointingArrow" width="100%" height="100%" >
                         <path
                             d={overlayPaths?.arrow?.[i].arrowPath||""}
@@ -1087,6 +1242,8 @@ return (
                         />
                         
                       </svg>
+}                     {console.log("CirclePath",overlayPaths?.centerCircle?.[i])}
+                      {(copyBarConnectHintNum==null || barConnectHintIndicesRef.current.includes(i)) && //Used to disable cirlepath
                       
                         <svg style={{position:"absolute"}}id="CirclePath" width="100%" height="100%" >
                           <path
@@ -1096,6 +1253,8 @@ return (
                             strokeWidth="1"
                           />
                         </svg>
+                        }
+
 
                       </>))
                       } 
@@ -1116,7 +1275,7 @@ return (
                       </>
                       )
                   }
-                  {arrowsInfoGen(oll,permIndex,cubeSize,cpWanted).map((arrow, i) => (
+                  {arrowsInfoGen(resolvedOll,permIndex,cubeSize,cpWanted).map((arrow, i) => (
                   <svg
                   key={i}
                   width="100%"

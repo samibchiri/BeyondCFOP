@@ -111,7 +111,7 @@ const noMovementCenterRef = useRef(
 );
 
 
-useWindowWidthLogic(setCubeSize,setStrokeWidth,setLineWidth,setRefsReady,cubeSize);
+useWindowWidthLogic(cubeSize,setCubeSize,setStrokeWidth,setLineWidth,setRefsReady);
 
 const Scale=13.1/0.15740740740740744/150*cubeSize
 
@@ -653,8 +653,8 @@ const setOverlayRef = (el)=> {
 };
 
 // compute overlayPaths after refs mount; run this AFTER refsReady becomes true
-useLayoutEffect(() => {
-
+// useLayoutEffect(() => {
+useEffect(() => {
   if (!refsReady) return;
   const paths = altoverlayRefs.current.map((ref) => {
 

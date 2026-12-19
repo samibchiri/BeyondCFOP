@@ -13,11 +13,12 @@ export const db = new Dexie("ollDatabase");
   We store each algorithm variant as ONE ROW.
   id is a string like "OLL 21-0"
 */
-db.version(1).stores({
+db.version(3).stores({
   olls: `
     id,
     ollNumber,
     algNumber,
+    [ollNumber+algNumber],
     group
   `,
   plls: `
@@ -25,12 +26,14 @@ db.version(1).stores({
     pllNumber,
     algNumber,
     pllName,
+    [pllNumber+algNumber],
     group
   `,
   f2ls: `
     id,
     f2lNumber,
     algNumber,
+    [f2lNumber+algNumber],
     group
   `,
   deletedOlls: `

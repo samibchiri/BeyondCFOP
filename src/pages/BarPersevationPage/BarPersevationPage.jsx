@@ -636,7 +636,6 @@ function CalculateNewCoordinates(c1,slope1,c2,slope2,x1,x2,strokeWidth,averagex,
 
   return [interceptx,y]
 }
-
 const setOverlayRef = (el,index)=> {
 
   if(testedAlgs){
@@ -661,6 +660,7 @@ const setOverlayRef = (el,index)=> {
       return row.every(item => item != null)
     }  
     );
+
   if (allMounted && (selectedGroupOlls?.length)){
     if(!refsReady){
       setRefsReady(true);
@@ -668,10 +668,10 @@ const setOverlayRef = (el,index)=> {
   } 
 };
 
+
 // compute overlayPaths after refs mount; run this AFTER refsReady becomes true
-useLayoutEffect(() => {
-
-
+// useLayoutEffect(() => {
+useEffect(() => {
   if (!refsReady) return;
   const paths = altoverlayRefs.current.map((algListRef, OllIndex) => {
     return algListRef.map((_,PermIndex)=>{
@@ -692,6 +692,7 @@ useLayoutEffect(() => {
   setOverlayPaths(paths);
   setPathCalculated(true);
 }, [refsReady,selectedGroupOlls,cubeSize]);
+
 
 
 //Calculate inner outline

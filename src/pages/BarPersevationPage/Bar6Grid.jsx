@@ -36,6 +36,7 @@ const ScrambleVisualizerDetails={
 
     let i=0
     // console.log("Db2",dbOllCaseSet)
+    console.log("Error",alg,pll,oll,cpWanted,barMovementWanted,cubeSizeFixed,cubeSize,setCubeSize,algCasesSet)
 
 return (
     <>
@@ -57,7 +58,7 @@ return (
 
                                  <BarPersevationOverlay
                                         oll={oll}
-                                        pll={""}
+                                        pll={CornerPermutations[j]}
                                         permIndex={1}
                                         cpWanted={cpWanted}
                                         barMovementWanted={true}

@@ -1,5 +1,5 @@
 
-import React, { useContext, useState, useEffect } from "react"; // removed 'use'
+import React, { useContext, useState, useEffect, useRef } from "react"; // removed 'use'
 import { FaChevronDown, FaChevronRight } from 'react-icons/fa';
 import CaseImage from "../../components/Oll/cubing/cubeImage.jsx";
 
@@ -14,7 +14,9 @@ import ocllCaseSet from "../../data/ocllCaseSet.js";
 import ollCaseSet from "../../data/ollCaseSet.js";
 import pllCaseSet from "../../data/pllCaseSet.js";
 import BarPersevation from '../BarPersevationPage/BarPersevationPage.jsx';
-
+import ShowBarFullHint from "../BarTrainerPage/BarTrainerAnsPopup.jsx";
+import ShowCpFullHint from "./CpTrainerAnsPopup.jsx";
+import ShowPllFullHint from "../PllTrainerPage/PllTrainerAnsPopup.jsx";
 // Bootstrap CSS fir-st
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
@@ -37,6 +39,7 @@ import Bar6Grid from "../BarPersevationPage/Bar6Grid.jsx";
 import Stopwatch from '../../components/Train/Stopwatch.jsx';
 
 import BarPersevationOverlay from "../../1OllBarInfo.jsx";
+import { useWindowWidthLogic } from "../BarPersevationPage/BarPersevationLogic.jsx";
 
 import { useNavigate } from "react-router-dom";
 import useWindowDimensions from "../../hooks/useWindowDimensions.jsx";
@@ -50,6 +53,29 @@ export default function CpTrainerPage(){
     const [caseItem, setCaseItem] = useState()
     const [showPopUpCard, setShowPopUpCard] = useState([])
     
+    // const [randomOllNumber,setRandomOllNumber]=useState(Math.ceil(Math.random() * 57))
+    const [randomOllNumber,setRandomOllNumber]=useState(27)
+    const [ollAlgNumber,setOllAlgNumber]=useState(0)
+    // const [randomPllNumber,setRandomPllNumber]=useState(Math.floor(Math.random() * 21))
+        const [randomPllNumber,setRandomPllNumber]=useState(0)
+    const [pllAlgNumber,setPllAlgNumber]=useState(0)
+
+    const [showQuestion, setShowQuestion] = useState(false)
+    const [startTimer, setStartTimer] = useState(false)
+    const [resetTimer, setResetTimer] = useState(false)
+    const [stopTime, setStopTime] = useState(0)
+
+    const cpPositionRef = useRef(null);
+    const ContinueButtonAutofocusRef = useRef(null);
+
+    const userAnswersRef = useRef(null);
+    const scoreRef = useRef(0);
+    const questionNumRef = useRef(0);
+    const TestAnswersRef = useRef(        //Score, Time, Situation, Oll, OllAlgNumber, Pll, PllAlgNumber,BackgroundColor
+        Array.from({ length: 20 }, () => [null, null, null, null, null, null, null, null]));
+    const allScoreRef= useRef(Array.from({ length: 20 }, () => [null]))
+    const allTimeRef= useRef(Array.from({ length: 20 }, () => [null]))
+    
     const navigate = useNavigate();
     
     const buttonStyle = {
@@ -62,6 +88,8 @@ export default function CpTrainerPage(){
 
 
     };
+
+    console.log("Stop Time:", stopTime)
 
     const BackButtonstyle = {
         width: "75px",
@@ -100,8 +128,8 @@ export default function CpTrainerPage(){
 
     const dbOllCaseSet = useLiveQuery(()=>{
         
-          return db.olls.where("algNumber").equals(0).toArray().then(arr => arr.sort(sortOlls));;
-        },[]
+          return db.olls.where("ollNumber").equals(randomOllNumber).toArray().then(arr => arr.sort(sortOlls));;
+        },[randomOllNumber]
       );
 
     const [selectedCaseSet, setSelectedCaseSet] = useState(ollCaseSet)
@@ -113,7 +141,8 @@ export default function CpTrainerPage(){
     const { xs } = useWindowDimensions();
     const cubeImageSize = xs ? "100" : "120";
 
-    const [cubeSize, setCubeSize] = useState(300);
+    const [cubeSize, setCubeSize] = useState(200);
+    const [popupCubeSize, setPopupCubeSize] = useState(200)
     console.log("CuSize",cubeSize)
     const [openGroups, setOpenGroups] = useState({});
     const [selectedAlg, setSelectedAlg] = useState([])
@@ -123,6 +152,126 @@ export default function CpTrainerPage(){
     const [cpSameOpp,setCpSameOpp] = useState(false)
     const [recAnswered,setRecAnswered] = useState(false)
 
+    // const AUFIndex= useRef(Math.floor(Math.random() * 4)+2)
+    const AUFIndex= useRef(2)
+
+
+    let pllIndexDict = {
+    0: "H",
+    1: "Ua",
+    2: "Ub",
+    3: "Z",
+    4: "E",
+    5: "Na",
+    6: "Nb",
+    7: "V",
+    8: "Y",
+    9: "Aa",
+    10: "Ab",
+    11: "F",
+    12: "Ja",
+    13: "Jb",
+    14: "Ga",
+    15: "Gb",
+    16: "Gc",
+    17: "Gd",
+    18: "Ra",
+    19: "Rb",
+    20: "T"
+};
+
+    useEffect(() => {
+        if (recAnswered) {
+            const timer = setTimeout(() => {
+                    ContinueButtonAutofocusRef.current?.focus();
+            }, 500);
+
+            return () => clearTimeout(timer);
+        }
+        
+    }, [recAnswered]);
+
+    useEffect(()=>{
+        // console.log("ChangedRecAnswered2",stopTime)
+            // if(cpPositionRef.current){
+            //     userAnswersRef.current= cpPositionRef.current.value.toLowerCase()
+            // }
+            if(stopTime>0){
+
+            
+            console.log("ChangedRecAnswered",AUFIndex.current,stopTime,userAnswersRef.current)
+            // randomPllNumber = Math.floor(Math.random() * 21);
+
+            
+            scoreRef.current =  0
+            let AUFIndexDict={
+                0: "e",
+                1: "q",
+                2: "a",
+                3: "d",
+                4: "s",
+                5: "w"
+            }
+            if(userAnswersRef.current==AUFIndexDict[AUFIndex.current]){
+                scoreRef.current = 10
+            }
+
+            let BackgroundColorDict = {
+                0: "rgb(206, 45, 45)",
+                5: "rgb(197, 134, 17",
+                10: "rgb(29, 148, 62)",
+            }
+            let BackgroundColor = BackgroundColorDict[scoreRef.current]
+                                                            //Score, Time, Situation, Oll, OllAlgNumber, Pll, PllAlgNumber,BackgroundColor
+            console.log("StoredPll",randomPllNumber,pllIndexDict[randomPllNumber])
+            TestAnswersRef.current[questionNumRef.current] = [scoreRef.current,stopTime,AUFIndex.current, randomOllNumber, ollAlgNumber, randomPllNumber, pllAlgNumber,BackgroundColor];
+            allScoreRef.current[questionNumRef.current]=scoreRef.current
+            allTimeRef.current[questionNumRef.current]=stopTime
+            console.log("StoredTestAns",allScoreRef.current,TestAnswersRef.current)
+            questionNumRef.current+=1
+            
+            setStopTime(0)
+        }
+    },[stopTime])
+
+    useEffect(() => {
+    if (showQuestion && !recAnswered) {
+        cpPositionRef.current?.focus();
+    }
+}, [showQuestion, recAnswered]);
+
+    // randomOllNumber.current = Math.ceil(Math.random() * 57);
+    // console.log("Random",pllCaseSet.cases)
+
+    // randomPllNumber = Math.floor(Math.random() * 21);
+    // console.log("Random",randomOllNumber)
+
+    console.log("PLLCases",pllCaseSet.cases)
+    let pll=pllCaseSet.cases[randomPllNumber].algs[0]
+    
+    let diagPlls=["E","Na","Nb","V","Y"]
+    console.log("AUFINdex2",AUFIndex.current,pllIndexDict[randomPllNumber])
+    
+    if(pllCaseSet.cases[randomPllNumber].group=="EPLL"){
+        AUFIndex.current=0
+    }
+    else if(diagPlls.includes(pllCaseSet.cases[randomPllNumber].name.split(" ")[0])){
+        AUFIndex.current=1
+    }
+    else{
+        //AUFIndex Changed upon continue click
+    }
+
+    const ComputeAvgArray = ((array,sliceLength)=>{
+
+        let slicedArr = [...array].slice(0, sliceLength);
+
+        let average = slicedArr.length > 0? slicedArr.reduce((sum, num) => sum + num, 0) / slicedArr.length: 0;
+        if(sliceLength==0){
+            average=0
+        }
+        return average
+    })
 
     useEffect(()=>{
         setCaseItem(pllCaseSet)
@@ -236,8 +385,8 @@ export default function CpTrainerPage(){
         }
     }
     const handleAlgCardShown = (alg) => {
-        console.log("HandleShown")
-        console.log(alg)
+        console.log("HandleShown",alg)
+        // console.log(alg)
         if(showPopUpCard.length>0){
             setShowPopUpCard([])
         }
@@ -301,6 +450,24 @@ export default function CpTrainerPage(){
     const handleHintClicked = ()=>{
         setCpSameOpp(!cpSameOpp)
     }
+
+    const handleContinueClicked = ()=>{
+        setStartTimer(true); 
+        setRecAnswered(false); 
+        setResetTimer(true)
+        userAnswersRef.current=""
+        AUFIndex.current=Math.floor(Math.random() * 4)+2;
+        // setRandomOllNumber(Math.floor(Math.random() * 57));
+        setRandomOllNumber(27)
+        setRandomPllNumber(1)
+        // setRandomPllNumber(Math.floor(Math.random() * 21))
+        console.log("AUFIndex4",randomOllNumber,randomPllNumber,pllIndexDict[randomPllNumber],AUFIndex.current)
+        if(questionNumRef.current==20){
+            //Store Answer
+            handleBackClicked()
+        }
+    }
+    
     
 
      const TestBackClick = () => {
@@ -328,16 +495,57 @@ export default function CpTrainerPage(){
     }
 
     let scramble = "F L2 U2 L2 R2 B2 L2 U2 R2 F R2 F U L' F R2 B2 F2 R2 U' B D2 L"
-    let oll = dbOllCaseSet?dbOllCaseSet[0]:""
-    console.log("Oll",oll)
+    let oll = dbOllCaseSet?dbOllCaseSet[ollAlgNumber]:""
+    let altOll = dbOllCaseSet?dbOllCaseSet?.[ollAlgNumber==0?1:0]:""
+    console.log("OLLPLL",dbOllCaseSet,altOll)
     let j=0
 
-    return <>
+    let cubeSizeIntervals= [150,200,250]
+    let cubeSizeBreakPoints= [600,1000,80000]
+
+    let popupCubeSizeIntervals= [100,150,200]
+    let popupCubeSizeBreakPoints= [600,1200,80000]
+
+    const handleResize = useWindowWidthLogic(
+        cubeSize,
+        setCubeSize,
+        null,
+        null,
+        null,
+        false,
+        cubeSizeIntervals,
+        cubeSizeBreakPoints
+    );
+
+      useEffect(() => {
+    handleResize()
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+    
+  
+  }, []);
+
+
+  let CpLocIndexDict={
+    "q":1,
+    "w":5,
+    "e":0,
+    "a":2,
+    "s":4,
+    "d":3
+  }
+ 
+
+    // useWindowWidthLogic(popupCubeSize,setPopupCubeSize,null,null,null,false,popupCubeSizeIntervals,popupCubeSizeBreakPoints);
+
+    console.log("Popupcubesize",popupCubeSize)
+    return <> 
+    
             <div className='TestContainersCont'>
 
                 <div className='Timercontainer '>
                     <div className='TestButtonsCont row align-items-center d-flex alignItems:"center"'>
-                        <div style={{ height: "50px", alignItems: "center" }} className='col p-0 justify-content-start d-flex'>
+                        <div style={{ height: "50px", alignItems: "center" }} className='col p-0 d-flex'>
                             <button onClick={() => { handleBackClicked() }}
                                 className={`${darkMode ? "btn-dark border-3 btn-back-dark" : "btn-secondary border-3 border-dark btn-back-light"} border border-2 btn `}
                                 style={{
@@ -353,7 +561,7 @@ export default function CpTrainerPage(){
                                 Back
                             </button>
                         </div>
-                        <div className='col p=0 d-flex justify-content-end'>
+                        {/* <div className='col p=0 d-flex justify-content-end'>
                             <button
                                 className={`${darkMode ? "btn-dark border-3 btn-back-dark" : "btn-secondary border-3 border-dark btn-back-light"} border border-2 btn `}
                                 style={{
@@ -369,118 +577,261 @@ export default function CpTrainerPage(){
                             >
                                 Skip
                             </button>
-                        </div>
+                        </div> */}
                     </div>
 
-                    <div className="TrainCont">
-                        <h3 className="OllText">Oll 21-1</h3>
-                        <h3 className='AlgText'> {"R U R' U' R U2 R'"}</h3>
+<div className="TrainResultContGrid">
+                   <div className="TrainContsGrid">
+                        <div className="TrainCont">
+                            <h3 className="OllText">Oll {randomOllNumber}-{ollAlgNumber}</h3>
+                            <h3 className='AlgText'> {oll?oll.algs:""}</h3>
 
-                        <Stopwatch></Stopwatch>
+                        <Stopwatch setStopTime={setStopTime} StartTimer={startTimer} setStartTimer={setStartTimer} StopTimerKey={"Enter"} StopTimerCondition={["q","w","e","a","s","d"]} InputRef={cpPositionRef}  
+                        onAnswerSubmit={(answer, time) => {
+                            userAnswersRef.current = answer;
+                            setStopTime(time);
+                            setRecAnswered(true);
+                        }}
+                        resetTimer={resetTimer}></Stopwatch>
 
                     </div>
                                 {//${darkMode ? "btn-dark border-3 btn-back-dark" : "btn-secondary border-3 border-dark btn-back-light"} border border-2 btn }}
 }
-                    <div className={` ${!recAnswered?"CubeTrainContGrid":"CubeTrainCont"}`}>
-                        <div>
-                        {!recAnswered && 
-                        <h3>Your Answer</h3>}
-                        {dbOllCaseSet && oll && <BarPersevationOverlay
-                            oll={oll}
-                            pll={""}
-                            permIndex={0}
-                            cpWanted={cpSameOpp?"SameOpp":false}
-                            // cpEasyWanted={false}
-                            // cpSameOppWanted={!cpSameOpp}
-                            cpWanted={"cpEasy"}
-                            barMovementWanted={false}
-                            cubeSize={cubeSize}
-                            setCubeSize={setCubeSize}
-                            cubeSizeFixed={true}
-                            view={"plan"}
-                            />
-                        }
-                        </div>
-                        
-                        <div className="CubeTrainContMiddle">
-                            <div style={{height:"2rem", width:"100%"}}></div>
-                            <div style={{height:"300px", width:"100%", display:"flex", justifyContent:"center",alignItems:"center"}}>
-                                <div onClick={() => { handleAlgCardShown(oll) }} className={`hintAfterTrainAnswerButton active`}>
-                                        <FaIcon icon="question" style={{scale:"1.7"}} ></FaIcon>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div>
-                            {!recAnswered && 
-                        <h3>Correct Answer</h3>}
-                        {
-                            !recAnswered && dbOllCaseSet && oll && <BarPersevationOverlay
-                            oll={oll}
-                            pll={""}
-                            permIndex={1}
-                            cpWanted={cpSameOpp?"SameOpp":false}
-                            // cpEasyWanted={false}
-                            // cpSameOppWanted={!cpSameOpp}
-                            barMovementWanted={false}
-                            cpWanted={"cpEasy"}
-                            cubeSize={cubeSize}
-                            setCubeSize={setCubeSize}
-                            cubeSizeFixed={true}
-                            view={"plan"}
-                            />
-                        }
-                        </div>
+
+                    <div 
+                    // className={` ${showQuestion && recAnswered?"CubeTrainContGrid":"CubeTrainCont"}`}>
+                    className={"CubeTrainContGrid"}>
+                                                                         
+                                                                
+                                                                {
+                                                                <h3 style={{visibility: recAnswered ? "visible" : "hidden" }} >Your Answer</h3>}
+                                                                <div style={{ height: "100%" }} className="d-flex justify-content-center align-items-center">
+                                                                {console.log("TestOLL",oll,showQuestion)}
+                                                                {dbOllCaseSet && oll && <BarPersevationOverlay
+                                                                    oll={!showQuestion ? {...oll, algs: ""} : oll}
+                                                                    // pll={!showQuestion ? "" : pll}
+                                                                    // pll={"R2 F R U R U' R' F' R U2 R' U2 R"}
+                                                                    pll={!showQuestion?" ":null}
+                                                                    pllNumber={randomPllNumber}
+                                                                    pllAlgNumber={0}
+                                                                    permIndex={userAnswersRef.current?CpLocIndexDict[userAnswersRef.current]:0}
+                                                                    cpWanted={userAnswersRef.current?"SameOpp":""}
+                                                                    // cpEasyWanted={false}
+                                                                    // cpSameOppWanted={!cpSameOpp}
+                                                                    barMovementWanted={false}
+                                                                    barConnectHintNum={false}
+                                                                    // setHintDisabled={setHintDisabled}
+                                                                    cubeSize={cubeSize}
+                                                                    setCubeSize={setCubeSize}
+                                                                    cubeSizeFixed={true}
+                                                                    view={"plan"}
+                                                                    cubeSizeIntervals={cubeSizeIntervals}
+                                                                    cubeSizeBreakPoints={cubeSizeBreakPoints}
+                                                                    />
+                                                                }
+                                                                </div>
+                                                                {<div></div>}
+                                                             
+                                                                {<div></div>}
+                    
+                                                                {<div style={{visibility: (showQuestion&&recAnswered) ? "visible" : "hidden",height: "100%" }} className="CubeTrainContMiddle">
+                                                                    {/* <div style={{height:"2rem", width:"100%"}}></div> */}
+                                                                    <div style={{height:"fit-content", width:"100%", display:"flex", justifyContent:"center",alignItems:"center"}}>
+                                                                        <div onClick={() => { handleAlgCardShown(oll) }} className={`hintAfterTrainAnswerButton active`}>
+                                                                                <FaIcon icon="question" style={{scale:"1.7"}} ></FaIcon>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>}
+                                                                {<div></div>}
+                                                             
+                                                             
+                                                                
+                                                           
+                                                                    { 
+                                                                <h3 style={{visibility: recAnswered ? "visible" : "hidden" }}>Correct Answer</h3>}
+                                                                <div style={{visibility: recAnswered ? "visible" : "hidden", height: "100%" }} className="d-flex justify-content-center align-items-center">
+                                                               
+                                                                {
+                                                                    showQuestion && recAnswered && dbOllCaseSet && oll && <BarPersevationOverlay
+                                                                    oll={oll}
+                                                                    pllNumber={randomPllNumber}
+                                                                    pllAlgNumber={0}
+                                                                    permIndex={AUFIndex.current}
+                                                                    // cpEasyWanted={false}
+                                                                    // cpSameOppWanted={!cpSameOpp}
+                                                                    barMovementWanted={false}
+                                                                    cpWanted={"cpEasy"}
+                                                                    cubeSize={cubeSize}
+                                                                    setCubeSize={setCubeSize}
+                                                                    cubeSizeFixed={false}
+                                                                    view={"plan"}
+                                                                    cubeSizeIntervals={cubeSizeIntervals}
+                                                                    cubeSizeBreakPoints={cubeSizeBreakPoints}
+                                                                    />
+                                                                }
+                                                                </div>
+                                                               
+                                                                {<div></div>}
+                                                        </div>
+
+                                                        
+                                                                 <div className="TrainInputCont">
+                                        <div>
+                    
+                                        </div>
+                                        <div>
+                                            {/* {!recAnswered && <input type="text" wrap="soft"  rows="2" className="TrainInputRec" placeholder="Enter Bar Position: (F/S, L/A, R/D, B/W) "/>
+                                                }      */}
+                                                {console.log("Enter pressed ContinueButtonAutofocus",ContinueButtonAutofocusRef)}
+                                            {
+                     
+                                                <div style={{ visibility: (showQuestion &&recAnswered) ? "visible" : "hidden" }}className="d-flex align-items-center justify-content-center">
+                                                    
+                                                    <button 
+                                                    ref={ContinueButtonAutofocusRef}
+                                                    onClick={handleContinueClicked}
+                                                    onKeyDown={(e) => {
+                                                        if (e.code === "Enter") {
+                                                            handleContinueClicked();
+                                                        }}}
+                                                    className={`${darkMode ? "btn-dark border-3 btn-back-dark" : "btn-secondary border-3 border-dark btn-back-light"} border border-2 btn `}
+                                                        style={{
+                                                            ...ContinueButtonstyle,
+                    
+                                                            "--bs-border-style": "solid",
+                                                            "--bs-border-color": "white",
+                                                            "--bs-btn-hover-border-color": "red",
+                                                            "--bs-btn-focus-border-color": "red",
+                                                            "--bs-btn-active-border-color": "red",
+                                                        }}>
+                                                        <h3 className="ContinueRecTrainCont">Continue</h3>
+                                                    </button>
+                                                </div>
+                                            } 
+                                            {
+                                           
+                                                <div style={{ visibility: !showQuestion ? "visible" : "hidden" }}className="d-flex align-items-center justify-content-center">
+                                                    
+                                                    <button 
+                                                    onClick={() => {setStartTimer(true); setShowQuestion(true); }}
+                                                    className={`${darkMode ? "btn-dark border-3 btn-back-dark" : "btn-secondary border-3 border-dark btn-back-light"} border border-2 btn `}
+                                                        style={{
+                                                            ...ContinueButtonstyle,
+                    
+                                                            "--bs-border-style": "solid",
+                                                            "--bs-border-color": "white",
+                                                            "--bs-btn-hover-border-color": "red",
+                                                            "--bs-btn-focus-border-color": "red",
+                                                            "--bs-btn-active-border-color": "red",
+                                                        }}>
+                                                        <h3 className="ContinueRecTrainCont">Start</h3>
+                                                    </button>
+                                                </div>
+                                            } 
+                                            {
+                                                <div style={{ visibility: (showQuestion && !recAnswered) ? "visible" : "hidden" }}className="d-flex align-items-center justify-content-center"> 
+                                                    
+                                                    <input style={{width:"300px",fontSize:"1rem"}} autoFocus ref={cpPositionRef} type="text" wrap="soft"  rows="2" className="TrainInputRec" placeholder="Enter CP: (WASD, Diag: Q, Full: E) "/> 
+                                                </div>
+                                            } 
+                                        </div>
+                                        {/* <div>
+                                            <button onClick={() => { handleHintClicked() }}
+                                                    disabled={hintDisabled}
+                                                    className={`${darkMode ? "btn-dark border-3 btn-back-dark" : "btn-secondary border-3 border-dark btn-back-light"} border border-2 btn `}
+                                                    style={{
+                                                        ...HintButtonstyle,
+                    
+                                                        "--bs-border-style": "solid",
+                                                        "--bs-border-color": "white",
+                                                        "--bs-btn-hover-border-color": "red",
+                                                        "--bs-btn-focus-border-color": "red",
+                                                        "--bs-btn-active-border-color": "red",
+                                                    }}
+                                                >
+                                                    Hint
+                                                </button>
+                                        </div> */}
+                    
+                                    </div>
+    
+                                        </div>
+<div className="CubeTestCont">
+    <div className="TestQuestionCont">
+                <h3 style={{fontSize:"1rem"}}>Score</h3>
+            <div>
+                <h3 style={{fontSize:"1rem"}}>Average</h3>
+            </div>     
+            <div >
+                <h3 style={{fontSize:"1.5rem"}}>{questionNumRef.current}/{TestAnswersRef.current.length}</h3>
+            </div>
+             <div className="TestScoreAndAverageCont">
+                <div>
+                    <h3 style={{fontSize:"1.5rem"}}>{(ComputeAvgArray(allScoreRef.current,questionNumRef.current)*10).toFixed(0)}%</h3>
                 </div>
-                <div className="TrainInputCont">
-                    <div style={{"width":"300px"}}>
-
-                    </div>
-                    <div>
-                        {recAnswered && <input type="text" wrap="soft"  rows="2" className="TrainInputRec" placeholder="Enter Bar Position: (F/S, L/A, R/D, B/W) "/>
-                            }     
-                        {
-                            !recAnswered && 
-                            <div style={{"width":"450px"}}>
-
-                                <button className={`${darkMode ? "btn-dark border-3 btn-back-dark" : "btn-secondary border-3 border-dark btn-back-light"} border border-2 btn `}
-                                    style={{
-                                        ...ContinueButtonstyle,
-
-                                        "--bs-border-style": "solid",
-                                        "--bs-border-color": "white",
-                                        "--bs-btn-hover-border-color": "red",
-                                        "--bs-btn-focus-border-color": "red",
-                                        "--bs-btn-active-border-color": "red",
-                                    }}>
-                                    <h3 className="ContinueRecTrainCont">Continue</h3>
-                                </button>
-                            </div>
-                        }  
-                    </div>
-                    <div style={{"width":"200px"}}>
-                        <button onClick={() => { handleHintClicked() }}
-                                className={`${darkMode ? "btn-dark border-3 btn-back-dark" : "btn-secondary border-3 border-dark btn-back-light"} border border-2 btn `}
-                                style={{
-                                    ...HintButtonstyle,
-
-                                    "--bs-border-style": "solid",
-                                    "--bs-border-color": "white",
-                                    "--bs-btn-hover-border-color": "red",
-                                    "--bs-btn-focus-border-color": "red",
-                                    "--bs-btn-active-border-color": "red",
-                                }}
-                            >
-                                Hint
-                            </button>
-                    </div>
-
+                <div>
+                    <h3 style={{fontSize:"1.5rem"}}>{(Math.floor(ComputeAvgArray(allTimeRef.current,questionNumRef.current) / 10) / 100).toFixed(2)}s</h3>
                 </div>
+            </div>           
+    </div>
+<div className="CubeTestContGrid">
+
+
+    {[...TestAnswersRef.current].reverse().map((answer,i)=>{
+        //Score, Time, Situation, Oll, OllAlgNumber, Pll, PllAlgNumber,BackgroundColor
+        return  <> {answer[0]!=null &&
+        <div className={"SmallCubeCont"}>
+        <div className="TestCaseCubeCont">
+            <BarPersevationOverlay
+                // oll={{...oll, algs: answer[3]}}
+                // pll={!showQuestion ? "" : pll}
+                // pll={answer[4]}
+                ollNumber={answer[3]}
+                ollAlgNumber={answer[4]}
+                pllNumber={answer[5]}
+                pllAlgNumber={answer[6]}
+                permIndex={AUFIndex.current}
+                cpWanted={""}
+                // cpEasyWanted={false}
+                // cpSameOppWanted={!cpSameOpp}
+                barMovementWanted={false}
+                barConnectHintNum={false}
+                // setHintDisabled={setHintDisabled}
+                cubeSize={70}
+                setCubeSize={setCubeSize}
+                cubeSizeFixed={false}
+                view={"plan"}
+                cubeSizeIntervals={cubeSizeIntervals}
+                cubeSizeBreakPoints={cubeSizeBreakPoints}
+                />
+
+        </div>
+        <div style={{backgroundColor:`${answer[7]}`}} className={"TestCasePLL"}>
+            <h3>{pllIndexDict[answer[5]]}</h3>
+        </div>
+        <div className={"TestCaseTime"}>
+            <h3>{(Math.floor(answer[1] / 10) / 100).toFixed(2)} s</h3>
+        </div>
+
+    </div>}
+    </>
+
+    })}
+
+</div>
+</div>
+
+    </div>
+                                            
+                                   
                 </div>
                 
             </div>
 
-              {showPopUpCard.length > 0 && <Bar6Grid alg={showPopUpCard[0]} pll={""} cpWanted={"cpEasy"}
-                            barMovementWanted={false} cubeSizeFixed={true} cubeSize={250} setCubeSize={setCubeSize} onClose={() => setShowPopUpCard([])} algCasesSet={algCasesSet} />}
+              {/* {showPopUpCard.length > 0 && <ShowCpFullHint alg={showPopUpCard[0]} pll={""} cpWanted={"cpEasy"}
+                            barMovementWanted={false} cubeSizeFixed={false} cubeSize={popupCubeSize} setCubeSize={setCubeSize} onClose={() => setShowPopUpCard([])} algCasesSet={algCasesSet} />} */}
+                 {showPopUpCard.length > 0 && <ShowPllFullHint oll={showPopUpCard[0]} AUFIndex={AUFIndex.current} pll={""} altOll={altOll} cpWanted={"SameOpp"}
+                            barMovementWanted={false} cubeSizeFixed={false} cubeSize={popupCubeSize} setCubeSize={setPopupCubeSize} onClose={() => setShowPopUpCard([])} algCasesSet={algCasesSet} />}
+
  </>
 }

@@ -15,7 +15,7 @@ import { useOll } from "../../context/OllContext";
 
 import {sortOlls} from "../../context/OllContext.jsx"
 
-function ShowCpFullHint({alg,cubeSize, setCubeSize, onClose,algCasesSet}){
+function ShowCpFullHint({alg,cubeSize, setCubeSize, cubeSizeFixed,onClose,algCasesSet}){
     console.log("Showing Card",alg,cubeSize, setCubeSize, onClose,algCasesSet)
 
     const {swapOllsAlgnumber,createOllEmptySlot } = useOll();
@@ -338,7 +338,7 @@ function ShowCpFullHint({alg,cubeSize, setCubeSize, onClose,algCasesSet}){
             </Modal.Header>
             <Modal.Body className="text-center">
 
-                    <Cp6Grid oll={alg} cubeSize={cubeSize} setCubeSize={setCubeSize} cpWanted={"SameOpp"}></Cp6Grid>
+                    <Cp6Grid oll={alg} cubeSize={cubeSize} setCubeSize={setCubeSize} cubeSizeFixed={cubeSizeFixed} cpWanted={"SameOpp"}></Cp6Grid>
                 
             </Modal.Body>
             

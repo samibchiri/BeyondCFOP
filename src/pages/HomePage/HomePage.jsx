@@ -79,7 +79,7 @@ export default function HomePage() {
     { label: "Pll Trainer", route: "/train/pll"},
 
     { label: "Labs", route: "/labs" },
-    { label: "My Algs", route: "/myAlgs" },
+    // { label: "My Algs", route: "/myAlgs" },
     ];
     
     return <>

@@ -184,7 +184,7 @@ const originalAlg=useRef()
     let Y_Perm="F R U' R' U' R U R' F' R U R' U' R' F R F'"
 
     
-    let algRef=useRef(0)
+    let algRef=useRef(1)
     let algIndexRef=useRef(0)
 
     const currentAlgIndexRef = algIndexRef.current 
@@ -277,7 +277,7 @@ useEffect(() => {
             setScramble(currentalg.algs[currentAlgIndexRef] + CornerPermutations[scrambleIndex.current]); 
         }
            
-    }, 2000);
+    }, 20);
     
     let alg1=currentalg.algs[0]
     let alg2=currentalg.algs[1]
@@ -382,7 +382,7 @@ useEffect(() => {
     if(currentAlgIndexRef==0){
         setBarMovements([["Full"],["Back"],["Front"],["Left"],["Right"],["Diag"]])
     }
-  },2000);
+  },200);
 
   return () => clearTimeout(timeout);
 }, [scramble]);
@@ -534,7 +534,7 @@ function arrowCombinationSort(){
 
 
 function EasyRecognition(){
-    console.log("RunEasyRec")
+    console.log("RunEasyRec",arrowCombination)
 
     let PossibleCombination=[]
     let AllCombination=[]
@@ -607,7 +607,7 @@ function EasyRecognition(){
                 }
 
                 let totalpenalty=arrowCombination[index3][index1][3]+arrowCombination[index3][index2][3]
-                
+                console.log("CombSet",[center1a,center1b,arrowCombination[index3][index1][2],center2a,center2b,arrowCombination[index3][index2][2],totalpenalty])
                 allCombSet.add(JSON.stringify([center1a,center1b,arrowCombination[index3][index1][2],center2a,center2b,arrowCombination[index3][index2][2],totalpenalty]))
             }
            
@@ -636,6 +636,14 @@ function EasyRecognition(){
         }
     
     let LowestPenalty=[]
+     console.log("PossibleComb", AllCombination)
+    
+    for(let i=0;i<AllCombination.length;i++){
+        if(AllCombination[i][0][0]==8 && AllCombination[i][0][1]==18 ){
+            console.log("CheckThis",AllCombination[i])
+        }
+    }
+
     let minpenalty=1000
         for (let i=0;i<AllCombination.length;i++){
         if(AllCombination[i][0][6]<minpenalty){
@@ -663,6 +671,7 @@ function EasyRecognition(){
             minpenalty=ReducedCombinations[i][0][6]
         }
     }
+
     let LowestPenaltyEasy=[]
     
     k=0
@@ -674,6 +683,8 @@ function EasyRecognition(){
         }
         k=k+5
     }
+
+    
 
     let dict ={
         name:ollCaseSet.cases[currentAlgRef].name,
@@ -764,7 +775,7 @@ function EasyRecognition(){
     if(!chosenAlg){
 
    //Continue if it isnt the last alg
-    if(currentAlgRef+1<ollCaseSet.cases.length || ollCaseSet.cases[currentAlgRef].algs[currentAlgIndexRef+1]){
+    if(  (currentAlgRef+1<ollCaseSet.cases.length || ollCaseSet.cases[currentAlgRef].algs[currentAlgIndexRef+1]) &&false  ){
     //if(currentAlgRef+1<0 || ollCaseSet.cases[currentAlgRef].algs[currentAlgIndexRef+1]){
      
         if(currentAlgIndexRef==1){
@@ -996,6 +1007,7 @@ function GroupRecognition(){
                             
                             // console.log("ErrorPush",ArrayToPush,j,oll.algNumber,chosenAlg)
                             if(j==0){
+                                console.log("Arrpush",...ArrayToPush)
                                 FirstPairOppTrueList.push(ArrayToPush)
                             }
                             if(j==1){
@@ -1164,7 +1176,7 @@ function GroupRecognition(){
                             }
                             if(angle1!=angle2){
                 
-                                anglepenalty+=20
+                                anglepenalty+=5
                             }
                             angle1=angle1%90
                             angle2=angle2%90
@@ -1180,10 +1192,10 @@ function GroupRecognition(){
                                 anglepenalty+=5
                             }
                             if(angle1!=45 &&angle1!=0){
-                                anglepenalty+=15
+                                anglepenalty+=10
                             }
                             if(angle2!=45 &&angle2!=0){
-                                anglepenalty+=15
+                                anglepenalty+=10
                             }
                             
                             totalpenalty+=anglepenalty
@@ -1269,6 +1281,8 @@ function GroupRecognition(){
     }
 
     function SortAndShortenPenaltiesList(list){
+
+        console.log("ShortenList",list)
         if(list.length>0){
 
         list.sort((a, b) => a[0][6] - b[0][6])
@@ -1554,7 +1568,6 @@ useEffect(() => {
     }
     }
 }
-    console.log("StillNothing>>",algRef.current,ollCaseSet.cases.length)
   if (algRef.current+1 === ollCaseSet.cases.length) {
     // const groupTable = {
     // "Cross": 0,
@@ -2073,13 +2086,13 @@ function getPossibleArrows(){
                         penalty+=10
                     }
                     if(85<arrowlength &&arrowlength<=110){
-                        penalty+=3
+                        penalty+=5
                     }
                     if(110<arrowlength>0&&arrowlength<=125){
-                        penalty+=6
+                        penalty+=10
                     }
                     if(125<arrowlength){
-                        penalty+=10
+                        penalty+=15
                     }
                     
                     
@@ -2127,7 +2140,7 @@ if(arrowCombination.length<6){
         
         <>
     
-        <div className='CpRecContainer' ref={overlayRef}>
+        <div style={{position:"relative"}} className='CpRecContainer' ref={overlayRef}>
               {/* <CaseImage
                 size={200}
                 //alg={""+scramble2.replace(/\s+/g, "")+"y2"}
@@ -2218,7 +2231,7 @@ if(arrowCombination.length<6){
         {altoverlayRefs.current.map((_,i)=>(
 
         
-        <div key={`AltoverlayRef_${i}`} className='CpRecContainer' ref={el => altoverlayRefs.current[i]=el}>
+        <div key={`AltoverlayRef_${i}`} style={{position:"relative"}} className='CpRecContainer' ref={el => altoverlayRefs.current[i]=el}>
               <CaseImage
                 size={200}
                 //alg={""+scramble2.replace(/\s+/g, "")+"y2"}

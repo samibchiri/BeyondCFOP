@@ -1,7 +1,7 @@
 import { GetCentersPosition } from "./pages/BarPersevationPage/BarPersevationLogic";
 export default function arrowsInfoGen(oll,permIndex,cubeSize,cpWanted){
 
-
+// cpWanted="SameOpp"
     console.log("NoArrow",cpWanted)
     let arrowsInfo=[]
 //     function GetCentersPosition(cubeSize){

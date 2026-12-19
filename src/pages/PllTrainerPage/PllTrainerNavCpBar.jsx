@@ -4,7 +4,7 @@ import { ThemeContext } from '../../context/DarkThemeContext.jsx';
 
 import '../../styling/index.css';
 
-function NavCpBar({showCpGrid,showAltBarClicked,setShowCpGrid,setShowAltBarClicked}){
+function NavCpBar({showPllGrid,setShowPllGrid,altOll}){
     
        const ContinueButtonstyle = {
         alignItems: "center",
@@ -25,18 +25,13 @@ function NavCpBar({showCpGrid,showAltBarClicked,setShowCpGrid,setShowAltBarClick
         console.log("NavClicked")
         setNavClicked(true)
         if(Location=="Cp"){
-            setShowCpGrid(true)
-            setShowAltBarClicked(false)
+            setShowPllGrid("Cp")
         }
-        else{
-            setShowCpGrid(false)
-        }
-        
         if(Location=="Bar"){
-            setShowAltBarClicked(false)
+            setShowPllGrid("Bar")
         }
         if(Location=="Alt"){
-            setShowAltBarClicked(true)
+            setShowPllGrid("Alt")
         }
         setTimeout(() => {
             console.log("NavClicked2")
@@ -44,7 +39,7 @@ function NavCpBar({showCpGrid,showAltBarClicked,setShowCpGrid,setShowAltBarClick
         }, 0);
     }
 
-    console.log("Buttons",navClicked,showCpGrid,showAltBarClicked)
+    console.log("Buttons",navClicked,showPllGrid)
     return (
 
     <div className="NavCpBarCont">
@@ -59,7 +54,7 @@ function NavCpBar({showCpGrid,showAltBarClicked,setShowCpGrid,setShowAltBarClick
             "--bs-btn-active-border-color": "red",
             
         }}
-        disabled={navClicked||showCpGrid}
+        disabled={navClicked|| (showPllGrid=="Cp")}
         >
         <h3 className="ContinueRecTrainCont">Show Cp Rec</h3>
     </button>
@@ -73,7 +68,7 @@ function NavCpBar({showCpGrid,showAltBarClicked,setShowCpGrid,setShowAltBarClick
             "--bs-btn-focus-border-color": "red",
             "--bs-btn-active-border-color": "red",
         }}
-        disabled={navClicked || (!showCpGrid && !showAltBarClicked)}
+        disabled={navClicked || (showPllGrid=="Bar")}
         >
             
         <h3 className="ContinueRecTrainCont">Show Bar Rec</h3>
@@ -90,7 +85,7 @@ function NavCpBar({showCpGrid,showAltBarClicked,setShowCpGrid,setShowAltBarClick
             "--bs-btn-focus-border-color": "red",
             "--bs-btn-active-border-color": "red",
         }}
-         disabled={navClicked || (!showCpGrid && showAltBarClicked)}
+         disabled={altOll || navClicked || (showPllGrid=="Alt")}
         >
             
         <h3 className="ContinueRecTrainCont">Show Alt Bar Rec</h3>

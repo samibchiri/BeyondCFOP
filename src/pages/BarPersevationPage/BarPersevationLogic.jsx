@@ -17,12 +17,13 @@ import {ArrowDataGenerator} from "../../dataGeneration/ArrowDataGenerator.jsx"
 
 import { flushSync } from 'react-dom';
 
-export function useWindowWidthLogic(cubeSize,setCubeSize,setStrokeWidth,setLineWidth,setRefsReady,altoverlayRefs,cubeSizeFixed) {
+export function useWindowWidthLogic(cubeSize,setCubeSize,setStrokeWidth,setLineWidth,setRefsReady,cubeSizeFixed,cubeSizeIntervals,cubeSizeBreakPoints) {
   
+  console.log("windowwidthlogic",setStrokeWidth,cubeSizeIntervals)
 
   const handleResize = () =>{
     if(!cubeSizeFixed){
-    resizeStates(cubeSize,setCubeSize, setStrokeWidth, setLineWidth, setRefsReady);
+    resizeStates(cubeSize,setCubeSize, setStrokeWidth, setLineWidth, setRefsReady,cubeSizeIntervals,cubeSizeBreakPoints);
     }
   }
 
@@ -34,9 +35,14 @@ export function useWindowWidthLogic(cubeSize,setCubeSize,setStrokeWidth,setLineW
   
   }, []);
 
-  function resizeStates(cubeSize,setCubeSize,setStrokeWidth,setLineWidth,setRefsReady){
+  function resizeStates(cubeSize,setCubeSize,setStrokeWidth,setLineWidth,setRefsReady,cubeSizeIntervals,cubeSizeBreakPoints){
     let sizeIndex
     let cubeSizes=[120,150,200] 
+    // console.log("CheckCubeINter",cubeSizeIntervals)
+    if(cubeSizeIntervals){
+      cubeSizes=cubeSizeIntervals
+    }
+      
     let strokeWidths=[1,1.2,1.5] 
     let lineWidths=[3,3.5,4]
 
@@ -44,25 +50,25 @@ export function useWindowWidthLogic(cubeSize,setCubeSize,setStrokeWidth,setLineW
     
     let stateChanged=true
 
-    if (width < 600) { 
+    if (width < (cubeSizeBreakPoints?.[0] ?? 600)) { 
       sizeIndex=0
       if(cubeSize==cubeSizes[0]){
         stateChanged=false
       }
     } 
-    else if (width < 900) { 
+    else if (width < (cubeSizeBreakPoints?.[1] ?? 900)) { 
       sizeIndex=1
       if(cubeSize==cubeSizes[1]){
         stateChanged=false
       }
     } 
-    else if (width < 1100) { 
+    else if (width < (cubeSizeBreakPoints?.[2] ?? 1100)) { 
       sizeIndex=2
       if(cubeSize==cubeSizes[2]){
         stateChanged=false
       }
     } 
-    else if (width < 1500) { 
+    else if (width < (cubeSizeBreakPoints?.[3] ?? 1500)) { 
       sizeIndex=0
       if(cubeSize==cubeSizes[0]){
         stateChanged=false
@@ -75,16 +81,26 @@ export function useWindowWidthLogic(cubeSize,setCubeSize,setStrokeWidth,setLineW
       }
     } 
 
-    if(stateChanged){
-      setCubeSize(cubeSizes[sizeIndex])
+    console.log("WindowWidthLogic2",stateChanged,setStrokeWidth,width,width<(cubeSizeBreakPoints?.[6] ?? 1100),cubeSizeIntervals,cubeSizes[sizeIndex])
+    
+    setCubeSize(cubeSizes[sizeIndex])
+    if(setStrokeWidth){
       setStrokeWidth(strokeWidths[sizeIndex])
-      setLineWidth(lineWidths[sizeIndex])
+    }
+    if(setLineWidth){
+      // console.log("LineWIdth",lineWidths[sizeIndex],cubeSizes[sizeIndex]/35)
+      // setLineWidth(lineWidths[sizeIndex])
+      setLineWidth(cubeSizes[sizeIndex]/35)
+      
+    }
+    if(setRefsReady){
       setRefsReady(false)
     }
+  
 
   }
 
-  return {};
+  return handleResize
 }
 
 export function GetCentersPosition(cubeSize){

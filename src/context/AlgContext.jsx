@@ -114,6 +114,14 @@ export const AlgProvider = ({ children }) => {
         }
     };
 
+    const getSpecificAlg = async (type, number, algNumber) => {
+    const { table, numberField } = data[type];
+
+    return await table
+        .where(`[${numberField}+algNumber]`)
+        .equals([number, algNumber])
+        .first();
+};
 
     const changeAlg = async(type,newAlg, oldAlg) =>{
         const { table, numberField, all } = data[type];
@@ -220,7 +228,8 @@ export const AlgProvider = ({ children }) => {
                 addAlg,
                 createEmptySlot,
                 swapAlgNumbers,
-                changeAlg
+                changeAlg,
+                getSpecificAlg
             }}
         >
             {children}

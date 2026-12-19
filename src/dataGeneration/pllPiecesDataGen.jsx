@@ -138,7 +138,8 @@ const setOverlayRef = (el,index)=> {
 };
 
 // compute overlayPaths after refs mount; run this AFTER refsReady becomes true
-useLayoutEffect(() => {
+// useLayoutEffect(() => {
+useEffect(() => {
   let paths
   console.log("RefsRed?",refsReady)
   if (!refsReady) return;

@@ -1,7 +1,7 @@
 import React, { use, useContext,useRef, useEffect, useState } from "react";
 
 
-function Stopwatch(){
+function Stopwatch({setStopTime,StartTimer,setStartTimer,stopTimer,setStopTimer,StopTimerKey,StopTimerCondition,InputRef,onAnswerSubmit,resetTimer}){
 
     const [isRunning,setIsRunning]=useState(false)
     const [elapsedTime,setElapsedTime]=useState(0)
@@ -13,7 +13,21 @@ function Stopwatch(){
     const startTimerBufferRef=useRef(0)
     const [bufferDisabled,setBufferDisabled]=useState(false)
 
+    const BufferDuration=200
+
     const timerStartAllowedRef = useRef(false);
+
+    useEffect(() => {
+    if (StartTimer) {
+        startTimeRef.current = Date.now();
+        setIsRunning(true);
+    }
+}, [StartTimer]);
+
+useEffect(() => {
+    setElapsedTime(0);
+}, [resetTimer]);
+
     useEffect(()=>{
 
         if(isRunning){
@@ -39,6 +53,8 @@ function Stopwatch(){
     useEffect(()=>{
 
         function StopTimerOrHold(e){
+
+            console.log("StopTimerKey2",InputRef.current)
             
             
         
@@ -48,17 +64,56 @@ function Stopwatch(){
             active.tagName === "TEXTAREA" ||
             active.isContentEditable;
 
-            if (isTyping) return;
+            if (isTyping && !StopTimerKey) return;
 
             if (e.code=="Space"){
                 e.preventDefault();
             }
         
         if (isRunning==true){
-            setIsRunning(false)
-            setElapsedTimeOfBuffer(0)
-            timerStartAllowedRef.current = false;
-            setBufferDisabled(true)
+            console.log("StopTimerKey",StopTimerKey,stopTimer)
+            if(StopTimerKey){
+                if(e.code==StopTimerKey){
+                    console.log("StopTimerKey",StopTimerCondition.includes(InputRef.current.value),StopTimerCondition,InputRef.current.value)
+                    if(StopTimerCondition.includes(InputRef.current.value.toLowerCase() )){
+                            
+                            setIsRunning(false)
+                            let stopTime=elapsedTime
+                            let answer = InputRef.current.value.toLowerCase();
+                            setStopTime(stopTime)
+                            setElapsedTimeOfBuffer(0)
+                            timerStartAllowedRef.current = false;
+                            setBufferDisabled(true)
+                            onAnswerSubmit(answer, stopTime);
+                            setStartTimer(false)
+                            InputRef.current.value=""
+                            
+                            if(stopTimer){
+                                setStopTimer(false)
+                            }
+                            
+                        }
+                    }
+                }
+            else{
+                console.log("InputRef",InputRef.current)
+                if(InputRef?.current){
+                    setIsRunning(false)
+                    let stopTime=elapsedTime
+                    let answer = InputRef?.current?.value
+                    if(answer){
+                        answer=answer.toLowerCase();
+                    }
+                    setStopTime(stopTime)
+                    setElapsedTimeOfBuffer(0)
+                    timerStartAllowedRef.current = false;
+                    setBufferDisabled(true)
+                    onAnswerSubmit(answer, stopTime);
+                    setStartTimer(false)
+                    setStopTimer(false)
+                }
+
+            }
            
         }
         else if (e.code=="Space" && bufferIsRunning==false &&bufferDisabled==false){
@@ -70,7 +125,7 @@ function Stopwatch(){
         }
         if(bufferIsRunning){
 
-            if (elapsedTimeOfBuffer>500){
+            if (elapsedTimeOfBuffer>BufferDuration){
                 document.getElementsByClassName("TestTimer")[0].style.color="#0afa0a"
                 setElapsedTime(0)
             }
@@ -88,7 +143,7 @@ function Stopwatch(){
             if (isRunning==false){
             setBufferDisabled(false)
         }
-            if (elapsedTimeOfBuffer>500){
+            if (elapsedTimeOfBuffer>BufferDuration){
                 timerStartAllowedRef.current = true;
             }
             setBufferIsRunning(false)
@@ -120,8 +175,10 @@ function Stopwatch(){
 
 
     window.addEventListener("keydown",StopTimerOrHold)
+    window.addEventListener("click",StopTimerOrHold)
         window.addEventListener("keyup",startTimer);
     return ()=> {window.removeEventListener("keydown",StopTimerOrHold);
+    window.removeEventListener("click",StopTimerOrHold);
     window.removeEventListener("keyup",startTimer);
     }
 }, [isRunning,bufferIsRunning,elapsedTime,elapsedTimeOfBuffer,bufferDisabled]
