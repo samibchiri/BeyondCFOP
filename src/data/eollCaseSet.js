@@ -13,6 +13,7 @@ const eollCaseSet = {
       name: "L shape",
       algs: ["f R U R' U' f'"],
       group: "",
+      ollNumber: 44,
       scrambles: [
         "U' L2 U' L2 U L R' F' L2 F L R",
         "F2 R2 F L' B L' F' B' R2 F L2 F",
@@ -41,6 +42,7 @@ const eollCaseSet = {
       name: "Line",
       algs: ["F R U R' U' F'"],
       group: "",
+      ollNumber:45,
       scrambles: [
         "U2 R U R2 F' U' F R2 U' R2 U2 R",
         "U2 F' U2 F2 U R' D R' D' R2 U' F'",
@@ -69,6 +71,7 @@ const eollCaseSet = {
       name: "Dot",
       algs: ["F R U R' U' F' f R U R' U' f'"],
       group: "",
+      ollNumber:2,
       scrambles: [
         "U2 B' R2 F R F' U R B L U' L'",
         "U2 R B2 L2 D2 R F' R' D2 L2 B2 R'",

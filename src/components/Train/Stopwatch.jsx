@@ -1,7 +1,7 @@
 import React, { use, useContext,useRef, useEffect, useState } from "react";
 
 
-function Stopwatch({setStopTime,StartTimer,setStartTimer,stopTimer,setStopTimer,StopTimerKey,StopTimerCondition,InputRef,onAnswerSubmit,resetTimer}){
+function Stopwatch({setStopTime,StartTimer,setStartTimer,stopTimer,setStopTimer,StopTimerKey,StopTimerCondition,InputRef,inputValueRef,onAnswerSubmit,resetTimer}){
 
     const [isRunning,setIsRunning]=useState(false)
     const [elapsedTime,setElapsedTime]=useState(0)
@@ -71,22 +71,32 @@ useEffect(() => {
             }
         
         if (isRunning==true){
-            console.log("StopTimerKey",StopTimerKey,stopTimer)
+            console.log("StopTimerKey",inputValueRef,StopTimerKey,stopTimer)
             if(StopTimerKey){
-                if(e.code==StopTimerKey){
-                    console.log("StopTimerKey",StopTimerCondition.includes(InputRef.current.value),StopTimerCondition,InputRef.current.value)
-                    if(StopTimerCondition.includes(InputRef.current.value.toLowerCase() )){
+                let inputValue
+                if(e.code==StopTimerKey|| inputValueRef.current){
+                    if(InputRef.current.value){
+                        inputValue=InputRef.current.value
+                    }
+                    else if(inputValueRef.current){
+                        inputValue=inputValueRef.current.toLowerCase()
+                    }
+                     console.log("StopTimerKey3",StopTimerCondition,inputValue)
+                    if(StopTimerCondition.includes(inputValue.toLowerCase() )){
                             
                             setIsRunning(false)
                             let stopTime=elapsedTime
-                            let answer = InputRef.current.value.toLowerCase();
+                            let answer = inputValue.toLowerCase();
                             setStopTime(stopTime)
                             setElapsedTimeOfBuffer(0)
                             timerStartAllowedRef.current = false;
                             setBufferDisabled(true)
                             onAnswerSubmit(answer, stopTime);
                             setStartTimer(false)
-                            InputRef.current.value=""
+                            if(InputRef.current.value){
+                                InputRef.current.value=""
+                            }
+                            
                             
                             if(stopTimer){
                                 setStopTimer(false)
@@ -96,7 +106,7 @@ useEffect(() => {
                     }
                 }
             else{
-                console.log("InputRef",InputRef.current)
+                console.log("StopTimerKey5",InputRef.current)
                 if(InputRef?.current){
                     setIsRunning(false)
                     let stopTime=elapsedTime

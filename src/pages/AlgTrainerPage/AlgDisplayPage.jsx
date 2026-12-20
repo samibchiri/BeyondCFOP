@@ -44,24 +44,41 @@ import { useNavigate } from "react-router-dom";
 import useWindowDimensions from "../../hooks/useWindowDimensions.jsx";
 
 export default function AlgDisplayPage(
-    {selectedCaseSet,
-  setSelectedCaseSet,
-  openGroups,
-  setOpenGroups,
-  selectedAlg,
-  setSelectedAlg,
-  algGroups,
-  setAlgGroups,
-  algCasesSet,
-  setAlgCasesSet,
-  caseClicked,
-  setCaseClicked})
+//     {selectedCaseSet,
+//   setSelectedCaseSet,
+//   openGroups,
+//   setOpenGroups,
+//   selectedAlg,
+//   setSelectedAlg,
+//   algGroups,
+//   setAlgGroups,
+//   algCasesSet,
+//   setAlgCasesSet,
+//   caseClicked,
+//   setCaseClicked}
+    {selectedCase,
+    setChosenAlg
+    }
+)
   {
+
+    const caseSets = {
+        oll: ollCaseSet,
+        pll: pllCaseSet,
+        f2l: f2lCaseSet
+    };
     const { darkMode } = useContext(ThemeContext)
     //const [caseClicked, setCaseClicked] = useState(false)
     const [buttonClicked, setButtonClicked] = useState(false)
     const [cpClicked, setCpClicked] = useState(false)
     const [barClicked, setBarClicked] = useState(false)
+    const [selectedCaseSet, setSelectedCaseSet] = useState(null)
+    const [openGroups, setOpenGroups] = useState({});
+    const [caseClicked, setCaseClicked] = useState(true)
+    const [selectedAlg, setSelectedAlg] = useState([])
+    const [algCasesSet, setAlgCasesSet] = useState(caseSets[selectedCase]);
+    const [algGroups, setAlgGroups] = useState([]);
+    const [showPopUpCard, setShowPopUpCard] = useState([])
     //const [caseItem, setCaseItem] = useState()
     const navigate = useNavigate();
     
@@ -76,6 +93,7 @@ export default function AlgDisplayPage(
 
     };
 
+    console.log("Inputs",selectedCaseSet,openGroups,selectedAlg,algGroups,algCasesSet)
     const BackButtonstyle = {
         width: "75px",
         height: "40px",
@@ -118,16 +136,43 @@ export default function AlgDisplayPage(
         swapAlgNumbers
     } = useAlgs();
 
-    const type = algCasesSet?.details?.id;
+    let type = selectedCase
+    if(type.includes("pll")){
+        type="pll"
+    }
+    else if(type.includes("f2l")){
+        type="f2l"
+    }
+    else{
+        type="oll"
+
+    }
 
     const cases = {
         oll: data.oll.all,
         pll: data.pll.all,
         f2l: data.f2l.all,
     }[type] ?? algCasesSet?.cases ?? [];
-    //   console.log("UseCont",allOlls,getOllsByGroup("Dot"))
-      
-    console.log("CasesType",cases,type)
+    // console.log("UseCont",selectedCaseSet,algCasesSet.details.id)
+
+    // if(algCasesSet.details.id!="pll" && type=="pll"){
+    //     console.log("UseCont2",algCasesSet.cases)
+    // }
+
+    useEffect(() => {
+    if (!algCasesSet?.cases) return;
+
+    setAlgGroups([
+        ...new Set(algCasesSet.cases.map(alg => alg.group))
+    ]);
+}, [algCasesSet]);
+
+    let maincases= cases.filter(alg => (alg.algNumber === 0))
+    let altcases= cases.filter(alg => (alg.algNumber === 1))
+
+
+    console.log("CasesType",altcases,selectedCase,type,pllCaseSet,algCasesSet,cases)
+
 //    const [selectedCaseSet, setSelectedCaseSet] = useState(null)
 
     let AllCases = [cpllCaseSet, eollCaseSet, epllCaseSet, f2lCaseSet, ocllCaseSet, ollCaseSet, pllCaseSet]
@@ -138,9 +183,7 @@ export default function AlgDisplayPage(
     const cubeImageSize = xs ? "100" : "120";
 
 
-    //const [openGroups, setOpenGroups] = useState({});
-    //const [selectedAlg, setSelectedAlg] = useState([])
-    const [showPopUpCard, setShowPopUpCard] = useState([])
+
     //const [AlgCasesSet, setAlgCasesSet] = useState(null);
    // const [AlgGroups, setAlgGroups] = useState([]);
 
@@ -161,73 +204,61 @@ export default function AlgDisplayPage(
 
     })
 
-    const CheckGroupSelected = (group) => {
+    const CheckGroupSelected = (group,casestype) => {
 
         let ChosenGroupAlgs = []
-        //console.log("ClickedSelG",dbOllCaseSet,group,algCasesSet,selectedAlg,ChosenGroupAlgs)
-        
-        // if(algCasesSet.details.id!="oll"){
-        //     algCasesSet.cases.forEach((alg) => {
-        //         if (alg.group == group) {
-        //             ChosenGroupAlgs.push(alg)
-        //         }
-        //     })
-        // }
-        // else{
-        //     dbOllCaseSet.forEach((alg)=>{
-        //         if (alg.group == group) {
-        //             ChosenGroupAlgs.push(alg)
-        //         }
-        //     })
-        // }
-        cases.forEach((alg)=>{
+        let usedcases
+        if(casestype=="Main"){
+            usedcases=maincases
+        }
+        else if(casestype=="Alt"){
+            usedcases=altcases
+        }
+        else{
+            usedcases=cases
+        }
+        usedcases.forEach((alg)=>{
             if(alg.group ==group){
                 ChosenGroupAlgs.push(alg)
             }
         })
-        const GroupAlgsInSelected = ChosenGroupAlgs.every((alg) => selectedAlg.includes(alg))
-
+        console.log("CheckGroup",ChosenGroupAlgs,selectedAlg)
+        let GroupAlgsInSelected
+       if(selectedCase!="oll"){ 
+        GroupAlgsInSelected = ChosenGroupAlgs.every((alg) => (selectedAlg.includes(alg)||alg.algNumber==1))}
+        else{
+            GroupAlgsInSelected = ChosenGroupAlgs.every((alg) => (selectedAlg.includes(alg)))
+        }
+//         console.log("CheckGroup2",
+//   ChosenGroupAlgs.map(alg => ({
+//     id: alg.id,
+//     algNumber: alg.algNumber,
+//     isSelected: selectedAlg.includes(alg),
+//     passes: selectedAlg.includes(alg) || alg.algNumber == 1
+//   }))
         return GroupAlgsInSelected
     }
-    const toggleSelectedAlgGroup = (group => {
+
+    const toggleSelectedAlgGroup = ((group,casestype) => {
 
 
         let ChosenGroupAlgs = []
 
-        cases.forEach((alg)=>{
+        let usedcases
+        if(casestype=="Main"){
+            usedcases=maincases
+        }
+        else if(casestype=="Alt"){
+            usedcases=altcases
+        }
+        else{
+            usedcases=cases
+        }
+        usedcases.forEach((alg)=>{
             if(alg.group== group){
                 ChosenGroupAlgs.push(alg)
             }
         })
-        // if(algCasesSet.details.id!="oll" && algCasesSet.details.id!="pll"){
-        //     algCasesSet.cases.forEach((alg) => {
-        //         if (alg.group == group) {
-        //             ChosenGroupAlgs.push(alg)
-        //         }
-        //     })
-        // }
-        // else{
-
-        // }
-        // }
-        // else if(algCasesSet.details.id=="oll"){
-        //     dbOllCaseSet.forEach((alg) => {
-        //     if (alg.group == group) {
-        //         ChosenGroupAlgs.push(alg)
-        //     }
-        // })
-        // }
-        // else{
-        //     dbPllCaseSet.forEach((alg) => {
-        //     if (alg.group == group) {
-        //         ChosenGroupAlgs.push(alg)
-        //     }
-        // })
-        // }
-       
-
-
-
         const GroupAlgsInSelected = ChosenGroupAlgs.every((alg) => selectedAlg.includes(alg))
         if (GroupAlgsInSelected) {
             setSelectedAlg((prev) => prev.filter((item) => !ChosenGroupAlgs.includes(item)))
@@ -261,40 +292,52 @@ export default function AlgDisplayPage(
 
     const AreAllAlgsChecked = () => {
         if (!algCasesSet) return false;
-
-        // if(algCasesSet.details.id!="oll"&& algCasesSet.details.id!="pll"){
-        //     return algCasesSet.cases.every(alg => selectedAlg.includes(alg))
-        // }
-        // else if(algCasesSet.details.id=="oll"){
-        //     return dbOllCaseSet.every(alg => selectedAlg.includes(alg))
-        // }
-        // else{
-        //     return dbPllCaseSet.every(alg => selectedAlg.includes(alg))
-        // }
         return cases.every(alg => selectedAlg.includes(alg))
-        
-
+    }
+    const AreAllMainAlgsChecked = () => {
+        if (!algCasesSet) return false;
+        return maincases.every(alg => selectedAlg.includes(alg))
+    }
+    const AreAllAltAlgsChecked = () => {
+        if (!algCasesSet) return false;
+        return altcases.every(alg => selectedAlg.includes(alg))
     }
 
 
     const CheckAllAlgs = () => {
-
-        if (AreAllAlgsChecked()) {
-            setSelectedAlg([])
-        }
-        // else {
-        //     if(algCasesSet.details.id!="oll"&& algCasesSet.details.id!="pll"){
-        //     setSelectedAlg([...algCasesSet.cases])
-        //     }
-        //     else if(algCasesSet.details.id=="oll"){
-        //         setSelectedAlg([...dbOllCaseSet])
-        //     }
-        //     else{
-        //         setSelectedAlg([...dbPllCaseSet])
-        //     }
-        // }
-        setSelectedAlg([...cases])
+    if (AreAllAlgsChecked()) {
+        setSelectedAlg([]);
+    } else {
+        setSelectedAlg([...cases]);
     }
+};
+
+    const CheckAllMainAlgs = () => {
+    if (AreAllMainAlgsChecked()) {
+        setSelectedAlg(prev =>
+            prev.filter(alg => !maincases.includes(alg))
+        );
+    } else {
+        setSelectedAlg(prev => [
+            ...prev,
+            ...maincases.filter(alg => !prev.includes(alg))
+        ]);
+    }
+};
+
+const CheckAllAltAlgs = () => {
+    if (AreAllAltAlgsChecked()) {
+        setSelectedAlg(prev =>
+            prev.filter(alg => !altcases.includes(alg))
+        );
+    } else {
+        setSelectedAlg(prev => [
+            ...prev,
+            ...altcases.filter(alg => !prev.includes(alg))
+        ]);
+    }
+};
+
 
     const DissableLearnBtn = () => {
 
@@ -364,18 +407,17 @@ export default function AlgDisplayPage(
     // }
 
     const TestButtonClick = () => {
-        setCaseClicked(prev => !prev)
-        setButtonClicked(prev => !prev)
+        // setButtonClicked(prev => !prev)
+        setChosenAlg(selectedAlg)
 
     }
 
     const handleBackClicked = ()=>{
-        if (!caseClicked){
-            navigate("/train")
+        console.log("BackClicked")
+        setCaseClicked(false); 
+        navigate("/train")
 
-        }
-        setCaseClicked(!caseClicked); 
-        setButtonClicked(false)
+        // setButtonClicked(false)
     }
 
     useEffect(()=>{
@@ -409,19 +451,36 @@ export default function AlgDisplayPage(
     },[cases])
 
 
-
+    console.log("SelectedCaseSet2",algGroups,selectedCaseSet)
 
     return <>
         {/* {console.log("Case3",selectedCaseSet,caseClicked,dbOllCaseSet,dbOllCaseSet==true)} */}
-        {selectedCaseSet && caseClicked && <div className='container-fluid '>
+            <div style={{ height: "50px", alignItems: "center" }} className='col p-0 justify-content-start d-flex'>
+            <button
+                onClick={() => { handleBackClicked()}}
+                className={`${darkMode ? "btn-dark border-3 btn-back-dark" : "btn-secondary border-3 border-dark btn-back-light"} border border-2 btn `}
+                style={{
+                    ...BackButtonstyle,
+
+                    "--bs-border-style": "solid",
+                    "--bs-border-color": "white",
+                    "--bs-btn-hover-border-color": "red",
+                    "--bs-btn-focus-border-color": "red",
+                    "--bs-btn-active-border-color": "red",
+                }}
+            >
+                Back
+            </button>
+        </div>
+        {selectedCaseSet&& caseClicked && <div className='container-fluid '>
                     <div className='row align-items-center'>
                         <div className='col justify-content-end d-flex p-0'>
-                            <button className={`${darkMode ? "dark-learn-btn" : "light-learn-btn"} m-1 btn btn-info `} disabled={DissableLearnBtn()} type='button'>
+                            {/* <button className={`${darkMode ? "dark-learn-btn" : "light-learn-btn"} m-1 btn btn-info `} disabled={DissableLearnBtn()} type='button'>
                                 Learn
-                            </button>
+                            </button> */}
 
                             <button onClick={() => TestButtonClick()} className='m-1 btn btn-success test-btn' disabled={DissableTestBtn()} type='button'>
-                                Test
+                                Continue
                             </button>
 
                         </div>
@@ -461,7 +520,7 @@ export default function AlgDisplayPage(
                                         Num Solves
                                     </div>
                                 </th>
-                                {selectedCaseSet.details.id=="oll" &&
+                                {selectedCaseSet.details=="oll" &&
                                     <th className='align-middle' role="columnheader">
                                     <div>
                                         Order
@@ -469,8 +528,18 @@ export default function AlgDisplayPage(
                                 </th>
                                 }
                                 <th style={{ textAlign: "center", verticalAlign: "middle" }}>
-                                    <input style={{ margin: "10px", width: "20px", height: "20px", verticalAlign: "middle" }} type="checkbox" checked={AreAllAlgsChecked()} onChange={CheckAllAlgs}>
-                                    </input>
+                                    <div style={{gridTemplateColumns: algCasesSet.details.id === "oll"? "1fr 1fr 1fr": "1fr"}} className="SelectIfAltOllCont">
+                                    {algCasesSet.details.id=="oll"&&<h3 style={{fontSize:"1rem"}}>Main</h3>}
+                                    {algCasesSet.details.id=="oll" &&<h3 style={{fontSize:"1rem"}}>Alt</h3>}
+                                    {algCasesSet.details.id=="oll"&&<h3 style={{fontSize:"1rem"}}>All</h3>}
+                                    
+                                    {algCasesSet.details.id=="oll"&&<div><input style={{ margin: "10px", width: "20px", height: "20px", verticalAlign: "middle" }} type="checkbox" checked={AreAllMainAlgsChecked()} onChange={CheckAllMainAlgs}>
+                                    </input></div>}
+                                    {algCasesSet.details.id=="oll"&& <div><input style={{ margin: "10px", width: "20px", height: "20px", verticalAlign: "middle" }} type="checkbox" checked={AreAllAltAlgsChecked()} onChange={CheckAllAltAlgs}>
+                                    </input></div>}
+                                    <div><input style={{ margin: "10px", width: "20px", height: "20px", verticalAlign: "middle" }} type="checkbox" checked={AreAllAlgsChecked()} onChange={CheckAllAlgs}>
+                                    </input></div>
+                                    </div>
                                 </th>
                             </tr>
                         </thead>
@@ -483,7 +552,7 @@ export default function AlgDisplayPage(
                                 ))
 
 
-
+                                {console.log("HAlgGroup",algCasesSet.cases,algGroups)}
                                 return (
                                     <>
 
@@ -516,30 +585,40 @@ export default function AlgDisplayPage(
                                             <td className=' d-sm-table-cell align-middle' role="columnheader">
                                                 Item9
                                             </td>
-                                            {selectedCaseSet.details.id=="oll" &&
+                                            {selectedCaseSet.details=="oll" &&
                                             <td className=' d-sm-table-cell align-middle' role="columnheader">
                                                 
                                             </td>
                                             }
                                             
                                             <td style={{ textAlign: "center", verticalAlign: "middle" }}>
-                                                <input
+                                                <div style={{gridTemplateColumns: algCasesSet.details.id === "oll"? "1fr 1fr 1fr": "1fr "}} className="SelectIfAltOllCont">
+                                                {algCasesSet.details.id=="oll"&&<div><input style={{ margin: "10px", width: "20px", height: "20px", verticalAlign: "middle" }} type="checkbox" checked={CheckGroupSelected(group,"Main")} onChange={() => toggleSelectedAlgGroup(group,"Main")}>
+                                                </input></div>}
+                                                {algCasesSet.details.id=="oll"&& <div><input style={{ margin: "10px", width: "20px", height: "20px", verticalAlign: "middle" }} type="checkbox" checked={CheckGroupSelected(group,"Alt")} onChange={() => toggleSelectedAlgGroup(group,"Alt")}>
+                                                </input></div>}
+                                                <div><input style={{ margin: "10px", width: "20px", height: "20px", verticalAlign: "middle" }} type="checkbox" checked={CheckGroupSelected(group)} onChange={() => toggleSelectedAlgGroup(group)}>
+                                                </input></div>
+                                                </div>
+                                    
+                                                {/* <input
                                                     type="checkbox"
                                                     checked={CheckGroupSelected(group)}
                                                     onChange={() => toggleSelectedAlgGroup(group)}
                                                     style={{ margin: "10px", width: "20px", height: "20px" }}
-                                                />
+                                                /> */}
                                             </td>
 
 
                                         </tr>
                                        
+                                       {console.log("HCases",algCasesSet.details.id,cases)}
                                         {cases.map(alg => {
                                             
                                             return (
 
 
-                                                alg.group == group && alg.algNumber==0 && openGroups[group] &&
+                                                alg.group == group  && openGroups[group] && (algCasesSet.details.id=="oll"||alg.algNumber==0)&& alg.algs[0]!=""&&
                                                 <>
 
                                                     <tr className={`${darkMode ? "darkRow" : "lightRow"} CasesAlgTableRow ${dCrossShown ? "" : "d-none"}`} role="row" >
@@ -559,7 +638,7 @@ export default function AlgDisplayPage(
                                                         </td>
                                                         <td onClick={() => { handleAlgCardShown(alg) }} className='d-none d-md-table-cell align-middle' role="columnheader">
                                                             <div>
-                                                                {alg.name}
+                                                                {alg.name}{algCasesSet.details.id=="oll"?`-${alg.algNumber}`:""}
                                                             </div>
                                                         </td>
                                                         <td onClick={() => { handleAlgCardShown(alg) }} className=' d-sm-table-cell align-middle' role="columnheader">
@@ -577,7 +656,7 @@ export default function AlgDisplayPage(
                                                                 Item5
                                                             </div>
                                                         </td>
-                                                        {selectedCaseSet.details.id=="oll" &&
+                                                        {selectedCaseSet.details=="oll" &&
                                                         
                                                         <td onClick={() => { handleAlgCardShown(alg) }} className=' d-sm-table-cell align-middle' role="columnheader">
                                                             <div>

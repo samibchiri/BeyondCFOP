@@ -66,6 +66,7 @@ export default function PllTrainerPage(allowedOLLs,allowedPlls){
     const [stopTime, setStopTime] = useState(0)
 
     const pllInputRef = useRef(null);
+    const inputValueRef=useRef(null)
     const ContinueButtonAutofocusRef = useRef(null);
 
     const userAnswersRef = useRef(null);
@@ -169,28 +170,53 @@ console.log("NewOLLDb",dbOllCaseSet)
     const AUFIndex= useRef(2)
     
     let pllIndexDict = {
-    0: "H",
-    1: "Ua",
-    2: "Ub",
-    3: "Z",
-    4: "E",
-    5: "Na",
-    6: "Nb",
-    7: "V",
-    8: "Y",
-    9: "Aa",
-    10: "Ab",
-    11: "F",
-    12: "Ja",
-    13: "Jb",
-    14: "Ga",
-    15: "Gb",
-    16: "Gc",
-    17: "Gd",
-    18: "Ra",
-    19: "Rb",
-    20: "T"
+    0: "E",
+    1: "Na",
+    2: "Nb",
+    3: "V",
+    4: "Y",
+    5: "H",
+    6: "Ua",
+    7: "Ub",
+    8: "Z",
+    9: "F",
+    10: "T",
+    11: "Aa",
+    12: "Ab",
+    13: "Ja",
+    14: "Jb",
+    15: "Ra",
+    16: "Rb",
+    17: "Ga",
+    18: "Gb",
+    19: "Gc",
+    20: "Gd"
 };
+
+let validInputs = [
+    "E",
+    "Na",
+    "Nb",
+    "V",
+    "Y",
+    "H",
+    "Ua",
+    "Ub",
+    "Z",
+    "F",
+    "T",
+    "Aa",
+    "Ab",
+    "Ja",
+    "Jb",
+    "Ra",
+    "Rb",
+    "Ga",
+    "Gb",
+    "Gc",
+    "Gd"
+];
+
 
      useEffect(() => {
             if (recAnswered) {
@@ -236,6 +262,7 @@ console.log("NewOLLDb",dbOllCaseSet)
             questionNumRef.current+=1
             
             setStopTime(0)
+            inputValueRef.current=""
         }
     },[stopTime])
 
@@ -292,7 +319,7 @@ console.log("NewOLLDb",dbOllCaseSet)
 
     useEffect(()=> {
         if(caseItem){
-            if(caseItem.details.id="oll"){
+            if(caseItem.details.id=="oll"){
                 setSelectedCaseSet({
                     dbOllCaseSet,
                     details: {
@@ -374,7 +401,7 @@ console.log("NewOLLDb",dbOllCaseSet)
     console.log("OLLPLL",dbOllCaseSet,altOll)
     let j=0
 
-    let cubeSizeIntervals= [150,200,300]
+    let cubeSizeIntervals= [150,200,200]
     let cubeSizeBreakPoints= [600,1000,80000]
 
     let popupCubeSizeIntervals= [100,150,200]
@@ -444,7 +471,7 @@ console.log("NewOLLDb",dbOllCaseSet)
                         <h3 className="OllText">Oll 21-1</h3>
                         <h3 className='AlgText'> {"R U R' U' R U2 R'"}</h3>
 
-                        <Stopwatch setStopTime={setStopTime} StartTimer={startTimer} setStartTimer={setStartTimer} StopTimerKey={"Enter"} StopTimerCondition={pllOptions} InputRef={pllInputRef}  
+                        <Stopwatch setStopTime={setStopTime} StartTimer={startTimer} setStartTimer={setStartTimer} StopTimerKey={"Enter"} StopTimerCondition={pllOptions} InputRef={pllInputRef} inputValueRef={inputValueRef}  
                         onAnswerSubmit={(answer, time) => {
                             userAnswersRef.current = answer;
                             setStopTime(time);
@@ -455,10 +482,10 @@ console.log("NewOLLDb",dbOllCaseSet)
                     </div>
                                 {//${darkMode ? "btn-dark border-3 btn-back-dark" : "btn-secondary border-3 border-dark btn-back-light"} border border-2 btn }}
 }
-                    <div className={` ${recAnswered?"CubeTrainContGrid":"CubeTrainCont"}`}>
+                    <div className={"CubeTrainContGrid"}>
                                          
-                                            {recAnswered && 
-                                            <h3>Your Answer</h3>}
+                                            { 
+                                            <h3 style={{height: "100%", visibility: recAnswered ? "visible" : "hidden" }} >Your Answer</h3>}
                                             <div style={{ height: "100%" }} className="d-flex justify-content-center align-items-center">
                                             {dbOllCaseSet && oll && <BarPersevationOverlay
                                                 oll={oll}
@@ -526,15 +553,13 @@ console.log("NewOLLDb",dbOllCaseSet)
                                             {<div></div>}
                                     </div>
                 <div className="TrainInputCont">
-                    <div>
-
-                    </div>
+                    
                     <div>
                         {/* {!recAnswered && <input type="text" wrap="soft"  rows="2" className="TrainInputRec" placeholder="Enter Bar Position: (F/S, L/A, R/D, B/W) "/>
                             }      */}
                         {
-                            
-                            <div style={{ visibility: (recAnswered) ? "visible" : "hidden" }}className="d-flex align-items-center justify-content-center">
+                            recAnswered &&
+                            <div className="d-flex align-items-center justify-content-center">
                                                     
                                                     <button 
                                                     ref={ContinueButtonAutofocusRef}
@@ -557,6 +582,7 @@ console.log("NewOLLDb",dbOllCaseSet)
                                                     </button>
                                                 </div>
                         } 
+                        
                         {
                         !showQuestion && 
                         <div className="d-flex align-items-center justify-content-center">
@@ -581,10 +607,39 @@ console.log("NewOLLDb",dbOllCaseSet)
                         showQuestion && !recAnswered && 
                         <div className="d-flex align-items-center justify-content-center"> 
                             
-                            <input autoFocus ref={pllInputRef} type="text" wrap="soft"  rows="2" className="TrainInputRec" placeholder="Enter PLL"/> 
+                            <input style={{width:"100px"}} autoFocus ref={pllInputRef} type="text" wrap="soft"  rows="2" className="TrainInputRec" placeholder="Enter PLL"/> 
                         </div>
+                        
                     }  
                     </div>
+                    {(!showQuestion ||recAnswered) && <div className="Where">
+                                <h3></h3>
+                    </div>}
+                    
+                    {showQuestion && !recAnswered && <div className="PllInputsGrid">
+                        {
+                            validInputs.map((input)=>{
+                                return <button onClick={()=>{inputValueRef.current = input;
+    console.log("Button clicked:", JSON.stringify(inputValueRef.current));}} className={`LabsPLLGroupButton ${darkMode ? "btn-dark border-3 btn-back-dark" : "btn-secondary border-3 border-dark btn-back-light"} border border-2 btn `}
+                                   
+                                   style={{
+                                 
+                                        ...ContinueButtonstyle,
+
+                                        "--bs-border-style": "solid",
+                                        "--bs-border-color": "white",
+                                        "--bs-btn-hover-border-color": "red",
+                                        "--bs-btn-focus-border-color": "red",
+                                        "--bs-btn-active-border-color": "red",
+                                    
+                                                            }}
+                                                            >
+                                                                <div><span>{input}</span></div>
+                                                            
+                                                            </button>
+                            })
+                        }
+                                                            </div>}
                     <div>
                         <button onClick={() => { handleHintClicked() }}
                                 disabled={hintDisabled}

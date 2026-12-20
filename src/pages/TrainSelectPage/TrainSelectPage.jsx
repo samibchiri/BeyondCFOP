@@ -213,7 +213,7 @@ const TestButtonClick=()=>{
 
 
 
-    let AllCases=[cpllCaseSet,eollCaseSet,epllCaseSet,f2lCaseSet,ocllCaseSet,ollCaseSet,pllCaseSet]
+    let AllCases=[f2lCaseSet,ollCaseSet,pllCaseSet]
 
     return <>
 

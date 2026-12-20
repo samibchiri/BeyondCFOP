@@ -122,9 +122,10 @@ export default function AlgTrainerPage() {
             .sortBy("ollNumber");
     }, []);
 
+    const [selectedCase,setSelectedCase]= useState(null)
     const [selectedCaseSet, setSelectedCaseSet] = useState(null)
 
-    let AllCases = [cpllCaseSet, eollCaseSet, epllCaseSet, f2lCaseSet, ocllCaseSet, ollCaseSet, pllCaseSet]
+    let AllCases = [f2lCaseSet, ollCaseSet, pllCaseSet]
 
     let dCrossShown = true
 
@@ -253,7 +254,7 @@ export default function AlgTrainerPage() {
 
     const handleAlgCaseSetClicked = (caseItem) => {
         
-        setCaseClicked(!caseClicked)
+        // setCaseClicked(!caseClicked)
         let newCaseItem=caseItem
         if(caseItem.details.id=="oll"){
             newCaseItem={
@@ -268,7 +269,7 @@ export default function AlgTrainerPage() {
             newCaseItem={
                 dbPllCaseSet,
                 details: {
-                    id: "pll"
+                    id: "oll"
                 }
             };
         }
@@ -285,34 +286,35 @@ export default function AlgTrainerPage() {
         if(!dbOllCaseSet || !dbPllCaseSet){
             newCaseItem=[]
         }
-        console.log("NewCase",newCaseItem,dbOllCaseSet,dbPllCaseSet)
+        console.log("NewCase",caseItem.cases.map(alg => alg.group),newCaseItem,dbOllCaseSet,dbPllCaseSet)
         setSelectedCaseSet(newCaseItem)
         
         setOpenGroups([])
         setSelectedAlg([])
         setAlgCasesSet(caseItem)
         setAlgGroups([... new Set(caseItem.cases.map(alg => alg.group))])
+        setSelectedCase(caseItem.details.title.toLowerCase())
     }
 
-    const TestButtonClick = () => {
-        setCaseClicked(prev => !prev)
-        setButtonClicked(prev => !prev)
+    // const TestButtonClick = () => {
+    //     setCaseClicked(prev => !prev)
+    //     setButtonClicked(prev => !prev)
 
-    }
+    // }
 
     const handleBackClicked = ()=>{
         if (!caseClicked){
             navigate("/train")
 
         }
-        setCaseClicked(!caseClicked); 
+        // setCaseClicked(!caseClicked); 
         setButtonClicked(false)
     }
 
 
     return <>
 
-        <div style={{ height: "50px", alignItems: "center" }} className='col p-0 justify-content-start d-flex'>
+        {!selectedCase &&<div style={{ height: "50px", alignItems: "center" }} className='col p-0 justify-content-start d-flex'>
             <button
                 onClick={() => { handleBackClicked()}}
                 className={`${darkMode ? "btn-dark border-3 btn-back-dark" : "btn-secondary border-3 border-dark btn-back-light"} border border-2 btn `}
@@ -328,7 +330,7 @@ export default function AlgTrainerPage() {
             >
                 Back
             </button>
-        </div>
+        </div>}
 
         {
             cpClicked && (
@@ -344,7 +346,7 @@ export default function AlgTrainerPage() {
             </>
         )}
 
-        {!cpClicked && !barClicked && !caseClicked && !buttonClicked && (
+        {!selectedCaseSet&&!cpClicked && !barClicked && !caseClicked && !buttonClicked && (
             <>
                 <div className='container'>
                     <h2 className=''>Choose what you want to practice</h2>
@@ -387,22 +389,11 @@ export default function AlgTrainerPage() {
 
 
 
-        {selectedCaseSet  && (
+        {selectedCase  && (
             
             <>
-             <AlgDisplayPage    
-             selectedCaseSet={selectedCaseSet}
-             setSelectedCaseSet={setSelectedCaseSet}
-            openGroups={openGroups}
-            setOpenGroups={setOpenGroups}
-            selectedAlg={selectedAlg}
-            setSelectedAlg={setSelectedAlg}
-            algGroups={algGroups}
-            setAlgGroups={setAlgGroups}
-            algCasesSet={algCasesSet}
-            setAlgCasesSet={setAlgCasesSet}
-            caseClicked={caseClicked}
-            setCaseClicked={setCaseClicked}
+             <AlgDisplayPage   
+             selectedCase={selectedCase} 
             />
 
                 {/* <div className='container-fluid '>

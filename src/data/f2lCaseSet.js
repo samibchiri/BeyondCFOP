@@ -1,7 +1,7 @@
 const f2lCaseSet = {
   details: {
     id: "f2l",
-    title: "F2L 1",
+    title: "F2L",
     subTitle: "Last Slot",
     mask: "f2l",
     view: "",

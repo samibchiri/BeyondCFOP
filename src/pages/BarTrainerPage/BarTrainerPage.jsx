@@ -161,28 +161,28 @@ export default function BarTrainerPage(){
     
     
     let pllIndexDict = {
-        0: "H",
-        1: "Ua",
-        2: "Ub",
-        3: "Z",
-        4: "E",
-        5: "Na",
-        6: "Nb",
-        7: "V",
-        8: "Y",
-        9: "Aa",
-        10: "Ab",
-        11: "F",
-        12: "Ja",
-        13: "Jb",
-        14: "Ga",
-        15: "Gb",
-        16: "Gc",
-        17: "Gd",
-        18: "Ra",
-        19: "Rb",
-        20: "T"
-    };
+    0: "E",
+    1: "Na",
+    2: "Nb",
+    3: "V",
+    4: "Y",
+    5: "H",
+    6: "Ua",
+    7: "Ub",
+    8: "Z",
+    9: "F",
+    10: "T",
+    11: "Aa",
+    12: "Ab",
+    13: "Ja",
+    14: "Jb",
+    15: "Ra",
+    16: "Rb",
+    17: "Ga",
+    18: "Gb",
+    19: "Gc",
+    20: "Gd"
+};
     
         useEffect(() => {
             if (recAnswered) {
@@ -395,7 +395,7 @@ export default function BarTrainerPage(){
 
     useEffect(()=> {
         if(caseItem){
-            if(caseItem.details.id="oll"){
+            if(caseItem.details.id=="oll"){
                 setSelectedCaseSet({
                     dbOllCaseSet,
                     details: {
@@ -416,7 +416,7 @@ export default function BarTrainerPage(){
     const handleAlgCaseSetClicked = (caseItem) => {
         console.log("Case",dbOllCaseSet)
         setCaseClicked(!caseClicked)
-        if(caseItem.details.id="oll"){
+        if(caseItem.details.id=="oll"){
             setSelectedCaseSet({
                 dbOllCaseSet,
                 details: {

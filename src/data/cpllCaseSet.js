@@ -10,7 +10,7 @@ const cpllCaseSet = {
   cases: [
     {
       id: "b35780e5-4cf7-4278-ba74-4384a3470022",
-      name: "Headlights",
+      name: "T perm",
       group: "",
       prob: 4,
       arrows: ["U2U8-s8-black,U8U2-s8-black"],
@@ -30,7 +30,7 @@ const cpllCaseSet = {
     },
     {
       id: "bf1c3991-fab1-441a-84bd-53d8674bdc16",
-      name: "No Headlights",
+      name: "Y perm",
       group: "",
       prob: 4,
       arrows: ["U0U8-s8-black,U8U0-s8-black"],

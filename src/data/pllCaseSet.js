@@ -272,42 +272,7 @@ const pllCaseSet = {
       ],
       algs: ["R U R' F' R U R' U' R' F R2 U' R'"],
     },
-    {
-      id: "a9554939-61de-4f4b-bf85-f7bc40563225",
-      name: "Ra perm",
-      group: "R",
-      prob: 4,
-      arrows: ["U1U3-s8-black,U3U1-s8-black,U2U8-s8-black,U8U2-s8-black"],
-      scrambles: [
-        "R2 D' R2 B2 U' R2 U L2 U' F2 L R' B2 L R'",
-        "L2 D' R2 F2 U' R2 U L2 U' B2 L R' F2 L' R",
-        "U R2 D' R2 B2 U' R2 U L2 U' F2 L R' B2 L R'",
-        "B2 L2 R2 D L2 D' R2 D B2 R2 U L R F2 L' R",
-      ],
-      algs: [
-        "R U R' F' R U2 R' U2 R' F R U R U2 R'",
-        "R U' R' U' R U R D R' U' R D' R' U2 R'",
-        "L U2 L' U2 L F' L' U' L U L F L2",
-      ],
-    },
-    {
-      id: "a5e06308-5b59-4aae-8f97-90bae8a8d1bc",
-      name: "Rb perm",
-      group: "R",
-      prob: 4,
-      arrows: ["U3U7-s8-black,U7U3-s8-black,U2U8-s8-black,U8U2-s8-black"],
-      scrambles: [
-        "L2 D L2 B2 U L2 U' R2 U F2 L R' B2 L R'",
-        "R2 D L2 F2 U L2 U' R2 U B2 L R' F2 L' R",
-        "R2 B2 D F2 D' R2 D B2 R2 U F2 L' R' U2 L' R'",
-        "U' L2 D L2 B2 U L2 U' R2 U F2 L R' B2 L R'",
-      ],
-      algs: [
-        "R2 F R U R U' R' F' R U2 R' U2 R",
-        "R' U2 R U2 R' F R U R' U' R' F' R2",
-        "R' U2 R' D' R U' R' D R U R U' R' U' R",
-      ],
-    },
+    
     {
       id: "876cb7c2-f591-451d-a6ab-722192aad190",
       name: "Ga perm",

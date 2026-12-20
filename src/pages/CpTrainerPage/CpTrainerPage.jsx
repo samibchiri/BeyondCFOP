@@ -17,6 +17,9 @@ import BarPersevation from '../BarPersevationPage/BarPersevationPage.jsx';
 import ShowBarFullHint from "../BarTrainerPage/BarTrainerAnsPopup.jsx";
 import ShowCpFullHint from "./CpTrainerAnsPopup.jsx";
 import ShowPllFullHint from "../PllTrainerPage/PllTrainerAnsPopup.jsx";
+
+import AlgDisplayPage from "../AlgTrainerPage/AlgDisplayPage.jsx";
+
 // Bootstrap CSS fir-st
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
@@ -52,13 +55,25 @@ export default function CpTrainerPage(){
     const [barClicked, setBarClicked] = useState(false)
     const [caseItem, setCaseItem] = useState()
     const [showPopUpCard, setShowPopUpCard] = useState([])
+
+    const [ollOptions, setOllOptions] = useState([])
+    const [pllOptions, setPllOptions] = useState([])
     
     // const [randomOllNumber,setRandomOllNumber]=useState(Math.ceil(Math.random() * 57))
-    const [randomOllNumber,setRandomOllNumber]=useState(27)
-    const [ollAlgNumber,setOllAlgNumber]=useState(0)
+    // const [randomOllNumber,setRandomOllNumber]=useState(27)
+    const ollNumberRef= useRef(null)
+    const ollAlgNumberRef= useRef(null)
+    const pllNumberRef= useRef(null)
+    const pllAlgNumberRef= useRef(0)
+
+
+    // const [ollAlgNumber,setOllAlgNumber]=useState(0)
     // const [randomPllNumber,setRandomPllNumber]=useState(Math.floor(Math.random() * 21))
-        const [randomPllNumber,setRandomPllNumber]=useState(0)
-    const [pllAlgNumber,setPllAlgNumber]=useState(0)
+    //     const [randomPllNumber,setRandomPllNumber]=useState(0)
+    // const [pllAlgNumber,setPllAlgNumber]=useState(0)
+
+    const [randomOllIndex,setRandomOllIndex]= useState(0)
+    const [randomPllIndex,setRandomPllIndex]= useState(0)
 
     const [showQuestion, setShowQuestion] = useState(false)
     const [startTimer, setStartTimer] = useState(false)
@@ -66,6 +81,7 @@ export default function CpTrainerPage(){
     const [stopTime, setStopTime] = useState(0)
 
     const cpPositionRef = useRef(null);
+    const inputValueRef=useRef(null)
     const ContinueButtonAutofocusRef = useRef(null);
 
     const userAnswersRef = useRef(null);
@@ -127,9 +143,9 @@ export default function CpTrainerPage(){
     }
 
     const dbOllCaseSet = useLiveQuery(()=>{
-        
-          return db.olls.where("ollNumber").equals(randomOllNumber).toArray().then(arr => arr.sort(sortOlls));;
-        },[randomOllNumber]
+          if (ollNumberRef.current == null) return ;
+          return db.olls.where("ollNumber").equals(ollNumberRef.current).toArray().then(arr => arr.sort(sortOlls));;
+        },[randomOllIndex]
       );
 
     const [selectedCaseSet, setSelectedCaseSet] = useState(ollCaseSet)
@@ -155,30 +171,39 @@ export default function CpTrainerPage(){
     // const AUFIndex= useRef(Math.floor(Math.random() * 4)+2)
     const AUFIndex= useRef(2)
 
+    
 
     let pllIndexDict = {
-    0: "H",
-    1: "Ua",
-    2: "Ub",
-    3: "Z",
-    4: "E",
-    5: "Na",
-    6: "Nb",
-    7: "V",
-    8: "Y",
-    9: "Aa",
-    10: "Ab",
-    11: "F",
-    12: "Ja",
-    13: "Jb",
-    14: "Ga",
-    15: "Gb",
-    16: "Gc",
-    17: "Gd",
-    18: "Ra",
-    19: "Rb",
-    20: "T"
+    0: "E",
+    1: "Na",
+    2: "Nb",
+    3: "V",
+    4: "Y",
+    5: "H",
+    6: "Ua",
+    7: "Ub",
+    8: "Z",
+    9: "F",
+    10: "T",
+    11: "Aa",
+    12: "Ab",
+    13: "Ja",
+    14: "Jb",
+    15: "Ra",
+    16: "Rb",
+    17: "Ga",
+    18: "Gb",
+    19: "Gc",
+    20: "Gd"
 };
+
+let validInputs=["Q","W","E","A","S","D"]
+
+let reversedPllIndexDict = Object.fromEntries(
+    Object.entries(pllIndexDict).map(([key, value]) => [value, Number(key)])
+);
+
+console.log("Reversed",reversedPllIndexDict)
 
     useEffect(() => {
         if (recAnswered) {
@@ -223,14 +248,16 @@ export default function CpTrainerPage(){
             }
             let BackgroundColor = BackgroundColorDict[scoreRef.current]
                                                             //Score, Time, Situation, Oll, OllAlgNumber, Pll, PllAlgNumber,BackgroundColor
-            console.log("StoredPll",randomPllNumber,pllIndexDict[randomPllNumber])
-            TestAnswersRef.current[questionNumRef.current] = [scoreRef.current,stopTime,AUFIndex.current, randomOllNumber, ollAlgNumber, randomPllNumber, pllAlgNumber,BackgroundColor];
+            console.log("StoredPll",pllNumberRef.current,pllIndexDict[pllNumberRef.current])
+            
+            TestAnswersRef.current[questionNumRef.current] = [scoreRef.current,stopTime,AUFIndex.current, ollNumberRef.current, ollAlgNumberRef.current, pllNumberRef.current, pllAlgNumberRef.current,BackgroundColor];
             allScoreRef.current[questionNumRef.current]=scoreRef.current
             allTimeRef.current[questionNumRef.current]=stopTime
             console.log("StoredTestAns",allScoreRef.current,TestAnswersRef.current)
             questionNumRef.current+=1
             
             setStopTime(0)
+            inputValueRef.current=""
         }
     },[stopTime])
 
@@ -240,27 +267,42 @@ export default function CpTrainerPage(){
     }
 }, [showQuestion, recAnswered]);
 
+
+useEffect(()=>{
+    setRandomOllIndex(Math.floor(Math.random()*ollOptions.length))
+    // setRandomOllIndex(0)
+},[ollOptions])
+useEffect(()=>{
+    setRandomPllIndex(Math.floor(Math.random()*pllOptions.length))
+    // setRandomPllIndex(0)
+},[pllOptions])
+
     // randomOllNumber.current = Math.ceil(Math.random() * 57);
     // console.log("Random",pllCaseSet.cases)
 
     // randomPllNumber = Math.floor(Math.random() * 21);
     // console.log("Random",randomOllNumber)
 
-    console.log("PLLCases",pllCaseSet.cases)
-    let pll=pllCaseSet.cases[randomPllNumber].algs[0]
-    
-    let diagPlls=["E","Na","Nb","V","Y"]
-    console.log("AUFINdex2",AUFIndex.current,pllIndexDict[randomPllNumber])
-    
-    if(pllCaseSet.cases[randomPllNumber].group=="EPLL"){
+
+    // let pll=pllCaseSet.cases[randomPllNumber].algs[0]
+    let pll= pllOptions?.[randomPllIndex]
+    // let diagPlls=["E","Na","Nb","V","Y"]
+    // console.log("AUFINdex2",AUFIndex.current,pllIndexDict[randomPllNumber])
+    console.log("PLLCases",randomPllIndex,pllCaseSet.cases,pll)
+    if(pllOptions.length>0){
+            pllNumberRef.current=reversedPllIndexDict[pll.name.split(" ")[0]]
+
+   
+    if(pllOptions[randomPllIndex].group=="EPLL"){
         AUFIndex.current=0
     }
-    else if(diagPlls.includes(pllCaseSet.cases[randomPllNumber].name.split(" ")[0])){
+    else if(pllOptions[randomPllIndex].group=="Diag"){
         AUFIndex.current=1
     }
     else{
         //AUFIndex Changed upon continue click
     }
+     }
 
     const ComputeAvgArray = ((array,sliceLength)=>{
 
@@ -396,46 +438,46 @@ export default function CpTrainerPage(){
      
     }
 
-    useEffect(()=> {
-        if(caseItem){
-            if(caseItem.details.id="oll"){
-                setSelectedCaseSet({
-                    dbOllCaseSet,
-                    details: {
-                        id: "oll"
-                    }
-                });
-            }
-            else{
-                setSelectedCaseSet(caseItem)
-            }
-        setOpenGroups([])
-        setSelectedAlg([])
-        setAlgCasesSet(caseItem)
-        setAlgGroups([... new Set(caseItem.cases.map(alg => alg.group))])
-        }
-    },[caseItem,dbOllCaseSet])
+    // useEffect(()=> {
+    //     if(caseItem){
+    //         if(caseItem.details.id=="oll"){
+    //             setSelectedCaseSet({
+    //                 dbOllCaseSet,
+    //                 details: {
+    //                     id: "oll"
+    //                 }
+    //             });
+    //         }
+    //         else{
+    //             setSelectedCaseSet(caseItem)
+    //         }
+    //     setOpenGroups([])
+    //     setSelectedAlg([])
+    //     setAlgCasesSet(caseItem)
+    //     setAlgGroups([... new Set(caseItem.cases.map(alg => alg.group))])
+    //     }
+    // },[caseItem,dbOllCaseSet])
 
-    const handleAlgCaseSetClicked = (caseItem) => {
-        console.log("Case",dbOllCaseSet)
-        setCaseClicked(!caseClicked)
-        if(caseItem.details.id="oll"){
-            setSelectedCaseSet({
-                dbOllCaseSet,
-                details: {
-                    id: "oll"
-                }
-            });
-        }
-        else{
-            setSelectedCaseSet(caseItem)
-        }
+    // const handleAlgCaseSetClicked = (caseItem) => {
+    //     console.log("Case",dbOllCaseSet)
+    //     setCaseClicked(!caseClicked)
+    //     if(caseItem.details.id=="oll"){
+    //         setSelectedCaseSet({
+    //             dbOllCaseSet,
+    //             details: {
+    //                 id: "oll"
+    //             }
+    //         });
+    //     }
+    //     else{
+    //         setSelectedCaseSet(caseItem)
+    //     }
         
-        setOpenGroups([])
-        setSelectedAlg([])
-        setAlgCasesSet(caseItem)
-        setAlgGroups([... new Set(caseItem.cases.map(alg => alg.group))])
-    }
+    //     setOpenGroups([])
+    //     setSelectedAlg([])
+    //     setAlgCasesSet(caseItem)
+    //     setAlgGroups([... new Set(caseItem.cases.map(alg => alg.group))])
+    // }
 
     const TestButtonClick = () => {
         setCaseClicked(prev => !prev)
@@ -458,10 +500,12 @@ export default function CpTrainerPage(){
         userAnswersRef.current=""
         AUFIndex.current=Math.floor(Math.random() * 4)+2;
         // setRandomOllNumber(Math.floor(Math.random() * 57));
-        setRandomOllNumber(27)
-        setRandomPllNumber(1)
+        setRandomOllIndex(Math.floor(Math.random()*ollOptions.length))
+        setRandomPllIndex(Math.floor(Math.random()*pllOptions.length))
+        // setRandomOllIndex(0)
+        // setRandomPllIndex(0)
         // setRandomPllNumber(Math.floor(Math.random() * 21))
-        console.log("AUFIndex4",randomOllNumber,randomPllNumber,pllIndexDict[randomPllNumber],AUFIndex.current)
+        // console.log("AUFIndex4",randomOllNumber,randomPllNumber,pllIndexDict[randomPllNumber],AUFIndex.current)
         if(questionNumRef.current==20){
             //Store Answer
             handleBackClicked()
@@ -495,10 +539,16 @@ export default function CpTrainerPage(){
     }
 
     let scramble = "F L2 U2 L2 R2 B2 L2 U2 R2 F R2 F U L' F R2 B2 F2 R2 U' B D2 L"
-    let oll = dbOllCaseSet?dbOllCaseSet[ollAlgNumber]:""
-    let altOll = dbOllCaseSet?dbOllCaseSet?.[ollAlgNumber==0?1:0]:""
-    console.log("OLLPLL",dbOllCaseSet,altOll)
+    let oll
+    if(ollOptions.length>0){
+    oll = ollOptions[randomOllIndex]
+    console.log("CheckOLLNum",oll)
+    ollNumberRef.current=oll.ollNumber
+    ollAlgNumberRef.current=oll.algNumber
+    let altOll = dbOllCaseSet?dbOllCaseSet?.[ollAlgNumberRef.current==0?1:0]:""
+    console.log("OLLPLL",ollOptions,pllOptions)
     let j=0
+    }
 
     let cubeSizeIntervals= [150,200,250]
     let cubeSizeBreakPoints= [600,1000,80000]
@@ -534,14 +584,30 @@ export default function CpTrainerPage(){
     "s":4,
     "d":3
   }
+  
  
 
     // useWindowWidthLogic(popupCubeSize,setPopupCubeSize,null,null,null,false,popupCubeSizeIntervals,popupCubeSizeBreakPoints);
 
     console.log("Popupcubesize",popupCubeSize)
     return <> 
-    
-            <div className='TestContainersCont'>
+
+            {
+                ollOptions.length==0 &&
+                    <AlgDisplayPage   
+                    selectedCase={"oll"}
+                    setChosenAlg={setOllOptions} 
+                />
+            }
+            {
+                ollOptions.length>0 &&pllOptions==0 &&
+                    <AlgDisplayPage   
+                    selectedCase={"pll"}
+                    setChosenAlg={setPllOptions} 
+                />
+            }
+            
+            {ollOptions.length>0 && pllOptions.length>0 &&<div className='TestContainersCont'>
 
                 <div className='Timercontainer '>
                     <div className='TestButtonsCont row align-items-center d-flex alignItems:"center"'>
@@ -583,10 +649,10 @@ export default function CpTrainerPage(){
 <div className="TrainResultContGrid">
                    <div className="TrainContsGrid">
                         <div className="TrainCont">
-                            <h3 className="OllText">Oll {randomOllNumber}-{ollAlgNumber}</h3>
+                            <h3 className="OllText">Oll {ollNumberRef.current}-{ollAlgNumberRef.current}</h3>
                             <h3 className='AlgText'> {oll?oll.algs:""}</h3>
 
-                        <Stopwatch setStopTime={setStopTime} StartTimer={startTimer} setStartTimer={setStartTimer} StopTimerKey={"Enter"} StopTimerCondition={["q","w","e","a","s","d"]} InputRef={cpPositionRef}  
+                        <Stopwatch setStopTime={setStopTime} StartTimer={startTimer} setStartTimer={setStartTimer} StopTimerKey={"Enter"} StopTimerCondition={["q","w","e","a","s","d"]} InputRef={cpPositionRef} inputValueRef={inputValueRef}   
                         onAnswerSubmit={(answer, time) => {
                             userAnswersRef.current = answer;
                             setStopTime(time);
@@ -612,9 +678,10 @@ export default function CpTrainerPage(){
                                                                     // pll={!showQuestion ? "" : pll}
                                                                     // pll={"R2 F R U R U' R' F' R U2 R' U2 R"}
                                                                     pll={!showQuestion?" ":null}
-                                                                    pllNumber={randomPllNumber}
+                                                                    pllNumber={pllNumberRef.current}
                                                                     pllAlgNumber={0}
                                                                     permIndex={userAnswersRef.current?CpLocIndexDict[userAnswersRef.current]:0}
+                                                                    // permIndex={1}
                                                                     cpWanted={userAnswersRef.current?"SameOpp":""}
                                                                     // cpEasyWanted={false}
                                                                     // cpSameOppWanted={!cpSameOpp}
@@ -651,16 +718,17 @@ export default function CpTrainerPage(){
                                                                 <h3 style={{visibility: recAnswered ? "visible" : "hidden" }}>Correct Answer</h3>}
                                                                 <div style={{visibility: recAnswered ? "visible" : "hidden", height: "100%" }} className="d-flex justify-content-center align-items-center">
                                                                
+                                                               {console.log("CorAnsw",AUFIndex.current,showQuestion,recAnswered,dbOllCaseSet,oll,pllNumberRef.current)}
                                                                 {
                                                                     showQuestion && recAnswered && dbOllCaseSet && oll && <BarPersevationOverlay
                                                                     oll={oll}
-                                                                    pllNumber={randomPllNumber}
+                                                                    pllNumber={pllNumberRef.current}
                                                                     pllAlgNumber={0}
                                                                     permIndex={AUFIndex.current}
                                                                     // cpEasyWanted={false}
                                                                     // cpSameOppWanted={!cpSameOpp}
                                                                     barMovementWanted={false}
-                                                                    cpWanted={"cpEasy"}
+                                                                    cpWanted={"SameOpp"}
                                                                     cubeSize={cubeSize}
                                                                     setCubeSize={setCubeSize}
                                                                     cubeSizeFixed={false}
@@ -679,13 +747,37 @@ export default function CpTrainerPage(){
                                         <div>
                     
                                         </div>
+                                         {showQuestion && !recAnswered && <div className="CpInputsGrid">
+                        {
+                            validInputs.map((input)=>{
+                                return <button onClick={()=>{inputValueRef.current = input;
+    console.log("Button clicked:", JSON.stringify(inputValueRef.current));}} className={`LabsPLLGroupButton ${darkMode ? "btn-dark border-3 btn-back-dark" : "btn-secondary border-3 border-dark btn-back-light"} border border-2 btn `}
+                                   
+                                   style={{
+                                 
+                                        ...ContinueButtonstyle,
+
+                                        "--bs-border-style": "solid",
+                                        "--bs-border-color": "white",
+                                        "--bs-btn-hover-border-color": "red",
+                                        "--bs-btn-focus-border-color": "red",
+                                        "--bs-btn-active-border-color": "red",
+                                    
+                                                            }}
+                                                            >
+                                                                <div><span>{input}</span></div>
+                                                            
+                                                            </button>
+                            })
+                        }
+                                                            </div>}
                                         <div>
                                             {/* {!recAnswered && <input type="text" wrap="soft"  rows="2" className="TrainInputRec" placeholder="Enter Bar Position: (F/S, L/A, R/D, B/W) "/>
                                                 }      */}
                                                 {console.log("Enter pressed ContinueButtonAutofocus",ContinueButtonAutofocusRef)}
                                             {
-                     
-                                                <div style={{ visibility: (showQuestion &&recAnswered) ? "visible" : "hidden" }}className="d-flex align-items-center justify-content-center">
+                                                recAnswered &&
+                                                <div className="d-flex align-items-center justify-content-center">
                                                     
                                                     <button 
                                                     ref={ContinueButtonAutofocusRef}
@@ -709,8 +801,8 @@ export default function CpTrainerPage(){
                                                 </div>
                                             } 
                                             {
-                                           
-                                                <div style={{ visibility: !showQuestion ? "visible" : "hidden" }}className="d-flex align-items-center justify-content-center">
+                                                !showQuestion &&
+                                                <div className="d-flex align-items-center justify-content-center">
                                                     
                                                     <button 
                                                     onClick={() => {setStartTimer(true); setShowQuestion(true); }}
@@ -735,6 +827,7 @@ export default function CpTrainerPage(){
                                                 </div>
                                             } 
                                         </div>
+                                       
                                         {/* <div>
                                             <button onClick={() => { handleHintClicked() }}
                                                     disabled={hintDisabled}
@@ -826,7 +919,7 @@ export default function CpTrainerPage(){
                                    
                 </div>
                 
-            </div>
+            </div>}
 
               {/* {showPopUpCard.length > 0 && <ShowCpFullHint alg={showPopUpCard[0]} pll={""} cpWanted={"cpEasy"}
                             barMovementWanted={false} cubeSizeFixed={false} cubeSize={popupCubeSize} setCubeSize={setCubeSize} onClose={() => setShowPopUpCard([])} algCasesSet={algCasesSet} />} */}
