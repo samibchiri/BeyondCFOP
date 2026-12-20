@@ -145,7 +145,7 @@ export default function CpTrainerPage(){
     const dbOllCaseSet = useLiveQuery(()=>{
           if (ollNumberRef.current == null) return ;
           return db.olls.where("ollNumber").equals(ollNumberRef.current).toArray().then(arr => arr.sort(sortOlls));;
-        },[randomOllIndex]
+        },[ollOptions]
       );
 
     const [selectedCaseSet, setSelectedCaseSet] = useState(ollCaseSet)
@@ -540,12 +540,13 @@ useEffect(()=>{
 
     let scramble = "F L2 U2 L2 R2 B2 L2 U2 R2 F R2 F U L' F R2 B2 F2 R2 U' B D2 L"
     let oll
+    let altOll
     if(ollOptions.length>0){
     oll = ollOptions[randomOllIndex]
     console.log("CheckOLLNum",oll)
     ollNumberRef.current=oll.ollNumber
     ollAlgNumberRef.current=oll.algNumber
-    let altOll = dbOllCaseSet?dbOllCaseSet?.[ollAlgNumberRef.current==0?1:0]:""
+    altOll = dbOllCaseSet?dbOllCaseSet?.[ollAlgNumberRef.current==0?1:0]:""
     console.log("OLLPLL",ollOptions,pllOptions)
     let j=0
     }

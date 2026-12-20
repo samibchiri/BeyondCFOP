@@ -29,6 +29,8 @@ import '../../styling/PopUp.css';
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from '../../data/NewGeneratedData/db.js';
 
+import AlgDisplayPage from "../AlgTrainerPage/AlgDisplayPage.jsx";
+
 import {sortOlls} from "../../context/OllContext.jsx"
 
 import { ThemeContext } from '../../context/DarkThemeContext.jsx';
@@ -52,6 +54,10 @@ export default function BarTrainerPage(){
     const [caseItem, setCaseItem] = useState()
     const [showPopUpCard, setShowPopUpCard] = useState([])
 
+
+    const [ollOptions, setOllOptions] = useState([])
+    const [pllOptions, setPllOptions] = useState([])
+    
     const navigate = useNavigate();
     
     const buttonStyle = {
@@ -100,14 +106,8 @@ export default function BarTrainerPage(){
 
     }
 
-      const dbOllCaseSet = useLiveQuery(()=>{
-            
-              return db.olls.where("ollNumber").equals(randomOllNumber).toArray().then(arr => arr.sort(sortOlls));;
-            },[]
-          );
     
 
-    
     const [selectedCaseSet, setSelectedCaseSet] = useState(ollCaseSet)
 
     let AllCases = [cpllCaseSet, eollCaseSet, epllCaseSet, f2lCaseSet, ocllCaseSet, ollCaseSet, pllCaseSet]
@@ -130,12 +130,20 @@ export default function BarTrainerPage(){
     const [hintDisabled, setHintDisabled] = useState(false)
     const [barConnectHintNum, setBarConnectHintNum]= useState(0)
 
-    // const [randomOllNumber,setRandomOllNumber]=useState(Math.ceil(Math.random() * 57))
-    const [randomOllNumber,setRandomOllNumber]=useState(27)
-    const [ollAlgNumber,setOllAlgNumber]=useState(0)
+    const ollNumberRef= useRef(null)
+    const ollAlgNumberRef= useRef(null)
+    const pllNumberRef= useRef(null)
+    const pllAlgNumberRef= useRef(0)
+
+
+    // const [ollAlgNumber,setOllAlgNumber]=useState(0)
     // const [randomPllNumber,setRandomPllNumber]=useState(Math.floor(Math.random() * 21))
-    const [randomPllNumber,setRandomPllNumber]=useState(0)
-    const [pllAlgNumber,setPllAlgNumber]=useState(0)
+    //     const [randomPllNumber,setRandomPllNumber]=useState(0)
+    // const [pllAlgNumber,setPllAlgNumber]=useState(0)
+
+    const [randomOllIndex,setRandomOllIndex]= useState(0)
+    const [randomPllIndex,setRandomPllIndex]= useState(0)
+
     
     const [showQuestion, setShowQuestion] = useState(false)
     const [startTimer, setStartTimer] = useState(false)
@@ -184,6 +192,16 @@ export default function BarTrainerPage(){
     20: "Gd"
 };
     
+    let reversedPllIndexDict = Object.fromEntries(
+    Object.entries(pllIndexDict).map(([key, value]) => [value, Number(key)])
+);
+    
+     const dbOllCaseSet = useLiveQuery(()=>{
+        if (ollNumberRef.current == null) return ;
+        return db.olls.where("ollNumber").equals(ollNumber).toArray().then(arr => arr.sort(sortOlls));;
+    },[ollOptions]
+    );
+
         useEffect(() => {
             if (recAnswered) {
                 const timer = setTimeout(() => {
@@ -215,8 +233,8 @@ export default function BarTrainerPage(){
                 }
                 let BackgroundColor = BackgroundColorDict[testScore]
                                                                 //Score, Time, Situation, Oll, OllAlgNumber, Pll, PllAlgNumber,BackgroundColor
-                console.log("StoredPll",randomPllNumber,pllIndexDict[randomPllNumber])
-                TestAnswersRef.current[questionNumRef.current] = [testScore,stopTime,AUFIndex.current, randomOllNumber, ollAlgNumber, randomPllNumber, pllAlgNumber,BackgroundColor];
+                console.log("StoredPll",pllNumberRef.current,pllIndexDict[pllNumberRef.current])
+                TestAnswersRef.current[questionNumRef.current] = [testScore,stopTime,AUFIndex.current, ollNumberRef.current, ollAlgNumberRef.current, pllNumberRef.current, pllAlgNumberRef.current,BackgroundColor];
                 allScoreRef.current[questionNumRef.current]=testScore
                 allTimeRef.current[questionNumRef.current]=stopTime
                 console.log("StoredTestAns",TestAnswersRef.current)
@@ -227,21 +245,38 @@ export default function BarTrainerPage(){
             }
         },[testScore])
 
-    let oll = dbOllCaseSet?dbOllCaseSet[0]:""
-    let altOll = dbOllCaseSet?dbOllCaseSet?.[1]:""
+     let oll
+     let altOll
+     let ollNumber
+    if(ollOptions.length>0){
+    oll = ollOptions[randomOllIndex]
+    console.log("CheckOLLNum",oll)
+    ollNumberRef.current=oll.ollNumber
+    ollNumber=oll.ollNumber
+    ollAlgNumberRef.current=oll.algNumber
+    altOll = dbOllCaseSet?dbOllCaseSet?.[ollAlgNumberRef.current==0?1:0]:""
+    console.log("OLLPLL",ollOptions,pllOptions)
+    let j=0
+    }
 
-    let pll=pllCaseSet.cases[randomPllNumber].algs[0]
-    
-    let diagPlls=["E","Na","Nb","V","Y"]
-    if(pllCaseSet.cases[randomPllNumber].group=="EPLL"){
+    let pll= pllOptions?.[randomPllIndex]
+    // let diagPlls=["E","Na","Nb","V","Y"]
+    // console.log("AUFINdex2",AUFIndex.current,pllIndexDict[randomPllNumber])
+    console.log("PLLCases",randomPllIndex,pllCaseSet.cases,pll)
+    if(pllOptions.length>0){
+            pllNumberRef.current=reversedPllIndexDict[pll.name.split(" ")[0]]
+
+   
+    if(pllOptions[randomPllIndex].group=="EPLL"){
         AUFIndex.current=0
     }
-    else if(diagPlls.includes(pllCaseSet.cases[randomPllNumber].name.split(" ")[0])){
+    else if(pllOptions[randomPllIndex].group=="Diag"){
         AUFIndex.current=1
     }
     else{
-        //See HandleContinueClicked
+        //AUFIndex Changed upon continue click
     }
+     }
 
      const ComputeAvgArray = ((array,sliceLength)=>{
 
@@ -266,6 +301,8 @@ export default function BarTrainerPage(){
         setResetTimer(true)
         console.log("SetBarConnectHintNum")
         setBarConnectHintNum(0)
+        setRandomOllIndex(Math.floor(Math.random()*ollOptions.length))
+        setRandomPllIndex(Math.floor(Math.random()*pllOptions.length))
 
         if(questionNumRef.current==20){
             //Store Answer
@@ -503,7 +540,21 @@ export default function BarTrainerPage(){
 
     console.log("Popupcubesize",popupCubeSize)
     return <>
-            <div className='TestContainersCont'>
+      {
+                    ollOptions.length==0 &&
+                        <AlgDisplayPage   
+                        selectedCase={"oll"}
+                        setChosenAlg={setOllOptions} 
+                    />
+                }
+                {
+                    ollOptions.length>0 &&pllOptions==0 &&
+                        <AlgDisplayPage   
+                        selectedCase={"pll"}
+                        setChosenAlg={setPllOptions} 
+                    />
+                }
+            {ollOptions.length>0 && pllOptions.length>0 &&<div className='TestContainersCont'>
 
                 <div className='Timercontainer '>
                     <div className='TestButtonsCont row align-items-center d-flex alignItems:"center"'>
@@ -562,15 +613,16 @@ export default function BarTrainerPage(){
 }
                     {/* <div className={` ${recAnswered?"CubeTrainContGrid":"CubeTrainCont"}`}>
                      */}
+                     {console.log("BarPers5",dbOllCaseSet,oll,pllNumberRef.current)}
                      <div className={`CubeTrainContGrid`}>
                                                              
                                                                 {
                                                                 <h3 style={{visibility: recAnswered ? "visible" : "hidden" }}>Your Answer</h3>}
                                                                 <div style={{ height: "100%" }} className="d-flex justify-content-center align-items-center">
                                                                 {dbOllCaseSet && oll && <BarPersevationOverlay
-                                                                     oll={!showQuestion ? {...oll, algs: ""} : oll}
+                                                                    oll={!showQuestion ? {...oll, algs: ""} : oll}
                                                                     pll={!showQuestion?" ":null}
-                                                                    pllNumber={randomPllNumber}
+                                                                    pllNumber={pllNumberRef.current}
                                                                     pllAlgNumber={0}
                                                                     permIndex={userAnswersRef.current?CpLocIndexDict[userAnswersRef.current]:0}
                                                                     cpWanted={""}
@@ -607,15 +659,15 @@ export default function BarTrainerPage(){
                                                            
                                                                     { <div style={{visibility: recAnswered ? "visible" : "hidden" }}>
                                                                 <h3>Correct Answer</h3>
-                                                                <h4>Pll: {pllIndexDict[randomPllNumber]}</h4></div>}
+                                                                <h4>Pll: {pllIndexDict[pllNumberRef.current]}</h4></div>}
                                                                 <div style={{visibility: recAnswered ? "visible" : "hidden" , height: "100%" }} className="d-flex justify-content-center align-items-center">
                                                                
                                                                 {
                                                                     recAnswered && dbOllCaseSet && oll && <BarPersevationOverlay
                                                                      oll={{...oll, algs: ""}}
                                                                     pll={!showQuestion?" ":null}
-                                                                    pllNumber={randomPllNumber}
-                                                                    pllAlgNumber={pllAlgNumber}
+                                                                    pllNumber={pllNumberRef.current}
+                                                                    pllAlgNumber={0}
                                                                     permIndex={userAnswersRef.current?CpLocIndexDict[userAnswersRef.current]:0}
                                                                     // cpEasyWanted={false}
                                                                     // cpSameOppWanted={!cpSameOpp}
@@ -835,11 +887,11 @@ export default function BarTrainerPage(){
                 </div>
                 </div>
                 </div>
-            </div>
+            </div>}
 
               {/* {showPopUpCard.length > 0 && <ShowBarFullHint alg={showPopUpCard[0]} pll={""} cpWanted={"cpEasy"}
                             barMovementWanted={false} cubeSizeFixed={false} cubeSize={popupCubeSize} setCubeSize={setCubeSize} onClose={() => setShowPopUpCard([])} algCasesSet={algCasesSet} />} */}
-                 {showPopUpCard.length > 0 && <ShowPllFullHint oll={showPopUpCard[0]} AUFIndex={AUFIndex} pll={""} altOll={altOll} cpWanted={"SameOpp"}
+                 {showPopUpCard.length > 0 && <ShowPllFullHint oll={showPopUpCard[0]} AUFIndex={AUFIndex.current} pll={""} altOll={altOll} cpWanted={"SameOpp"}
                             barMovementWanted={false} cubeSizeFixed={false} cubeSize={popupCubeSize} setCubeSize={setPopupCubeSize} onClose={() => setShowPopUpCard([])} algCasesSet={algCasesSet} />}
    
  </>

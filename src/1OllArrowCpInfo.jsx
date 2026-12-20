@@ -291,6 +291,7 @@ function getEasierRecognitionInfo(oll,index,arrowNumber,cubeSize,lowestPen){
 
     let SpecificPermInfo=infoList[index]
 
+    console.log("SpecificPermInfo", SpecificPermInfo);
     let color
 
     if(SpecificPermInfo[2+3*arrowNumber]=="opp"){
@@ -326,7 +327,7 @@ function getEasierRecognitionInfo(oll,index,arrowNumber,cubeSize,lowestPen){
 function getSameOppInfo(oll,index,arrowNumber,cubeSize){
     let infoList=[oll.SameOpp[0][0][0],oll.SameOpp[1][0][0],oll.SameOpp[1][0][1],oll.SameOpp[2][0][0],oll.SameOpp[2][0][1],oll.SameOpp[0][0][1]]
     let SpecificPermInfo=infoList[index]
-
+    console.log("SpecificPermInfo",SpecificPermInfo,oll)
     let color
 
     if(SpecificPermInfo[2+3*arrowNumber]=="opp"){

@@ -42,6 +42,8 @@ import { useNavigate } from "react-router-dom";
 import useWindowDimensions from "../../hooks/useWindowDimensions.jsx";
 import { useWindowWidthLogic } from "../BarPersevationPage/BarPersevationLogic.jsx";
 
+import AlgDisplayPage from "../AlgTrainerPage/AlgDisplayPage.jsx";
+
 export default function PllTrainerPage(allowedOLLs,allowedPlls){
     const { darkMode } = useContext(ThemeContext)
     const [caseClicked, setCaseClicked] = useState(false)
@@ -52,12 +54,22 @@ export default function PllTrainerPage(allowedOLLs,allowedPlls){
     const [showPopUpCard, setShowPopUpCard] = useState([])
     const [hintDisabled, setHintDisabled] = useState(false)
 
-    // const [randomOllNumber,setRandomOllNumber]=useState(Math.ceil(Math.random() * 57))
-    const [randomOllNumber,setRandomOllNumber]=useState(27)
-    const [ollAlgNumber,setOllAlgNumber]=useState(0)
-    // const [randomPllNumber,setRandomPllNumber]=useState(Math.floor(Math.random() * 21))
-        const [randomPllNumber,setRandomPllNumber]=useState(0)
-    const [pllAlgNumber,setPllAlgNumber]=useState(0)
+      const ollNumberRef= useRef(null)
+       const ollAlgNumberRef= useRef(null)
+       const pllNumberRef= useRef(null)
+       const pllAlgNumberRef= useRef(0)
+
+        const [ollOptions, setOllOptions] = useState([])
+        const [pllOptions, setPllOptions] = useState([])
+   
+   
+       // const [ollAlgNumber,setOllAlgNumber]=useState(0)
+       // const [randomPllNumber,setRandomPllNumber]=useState(Math.floor(Math.random() * 21))
+       //     const [randomPllNumber,setRandomPllNumber]=useState(0)
+       // const [pllAlgNumber,setPllAlgNumber]=useState(0)
+   
+       const [randomOllIndex,setRandomOllIndex]= useState(0)
+       const [randomPllIndex,setRandomPllIndex]= useState(0)
 
 
     const [showQuestion, setShowQuestion] = useState(false)
@@ -129,12 +141,12 @@ export default function PllTrainerPage(allowedOLLs,allowedPlls){
 
 
     const dbOllCaseSet = useLiveQuery(()=>{
-        
-          return db.olls.where("ollNumber").equals(randomOllNumber).toArray().then(arr => arr.sort(sortOlls));;
-        },[]
-      );
+              if (ollNumberRef.current == null) return ;
+              return db.olls.where("ollNumber").equals(ollNumberRef.current).toArray().then(arr => arr.sort(sortOlls));;
+            },[ollOptions]
+          );
 
-    let pllOptions = [
+    let pllNamesList = [
     "e", "na", "nb", "v", "y", 
     "h","ua", "ub", "z", 
     "aa", "ab", "f","t",
@@ -217,6 +229,9 @@ let validInputs = [
     "Gd"
 ];
 
+let reversedPllIndexDict = Object.fromEntries(
+    Object.entries(pllIndexDict).map(([key, value]) => [value, Number(key)])
+);
 
      useEffect(() => {
             if (recAnswered) {
@@ -242,8 +257,8 @@ let validInputs = [
 
             
             scoreRef.current =  0
-            console.log("CheckPll",userAnswersRef.current.toLowerCase(),pllOptions[randomPllNumber],randomPllNumber)
-            if(userAnswersRef.current.toLowerCase()==pllOptions[randomPllNumber]){
+            // console.log("CheckPll",userAnswersRef.current.toLowerCase(),pllNamesList[randomPllNumber],randomPllNumber)
+            if(userAnswersRef.current.toLowerCase()==pllNamesList[pllNumberRef.current]){
                 scoreRef.current = 10
             }
 
@@ -254,8 +269,9 @@ let validInputs = [
             }
             let BackgroundColor = BackgroundColorDict[scoreRef.current]
                                                             //Score, Time, Situation, Oll, OllAlgNumber, Pll, PllAlgNumber,BackgroundColor
-            console.log("StoredPll",randomPllNumber,pllIndexDict[randomPllNumber])
-            TestAnswersRef.current[questionNumRef.current] = [scoreRef.current,stopTime,AUFIndex.current, randomOllNumber, ollAlgNumber, randomPllNumber, pllAlgNumber,BackgroundColor];
+            console.log("StoredPll",pllNumberRef.current,pllIndexDict[pllNumberRef.current])
+            
+            TestAnswersRef.current[questionNumRef.current] = [scoreRef.current,stopTime,AUFIndex.current, ollNumberRef.current, ollAlgNumberRef.current, pllNumberRef.current, pllAlgNumberRef.current,BackgroundColor];
             allScoreRef.current[questionNumRef.current]=scoreRef.current
             allTimeRef.current[questionNumRef.current]=stopTime
             console.log("StoredTestAns",allScoreRef.current,TestAnswersRef.current)
@@ -272,6 +288,15 @@ let validInputs = [
     }
 }, [showQuestion, recAnswered]);
 
+useEffect(()=>{
+    setRandomOllIndex(Math.floor(Math.random()*ollOptions.length))
+    // setRandomOllIndex(0)
+},[ollOptions])
+useEffect(()=>{
+    setRandomPllIndex(Math.floor(Math.random()*pllOptions.length))
+    // setRandomPllIndex(0)
+},[pllOptions])
+
     // randomOllNumber.current = Math.ceil(Math.random() * 57);
     // console.log("Random",pllCaseSet.cases)
 
@@ -280,20 +305,24 @@ let validInputs = [
 
     console.log("PLLCases",pllCaseSet.cases)
 
-    let pll=pllCaseSet.cases[randomPllNumber].algs[0]
-    
-    let diagPlls=["E","Na","Nb","V","Y"]
-    console.log("AUFINdex2",AUFIndex.current,pllIndexDict[randomPllNumber])
-    
-    if(pllCaseSet.cases[randomPllNumber].group=="EPLL"){
+    let pll= pllOptions?.[randomPllIndex]
+    // let diagPlls=["E","Na","Nb","V","Y"]
+    // console.log("AUFINdex2",AUFIndex.current,pllIndexDict[randomPllNumber])
+    console.log("PLLCases",randomPllIndex,pllCaseSet.cases,pll)
+    if(pllOptions.length>0){
+            pllNumberRef.current=reversedPllIndexDict[pll.name.split(" ")[0]]
+
+   
+    if(pllOptions[randomPllIndex].group=="EPLL"){
         AUFIndex.current=0
     }
-    else if(diagPlls.includes(pllCaseSet.cases[randomPllNumber].name.split(" ")[0])){
+    else if(pllOptions[randomPllIndex].group=="Diag"){
         AUFIndex.current=1
     }
     else{
         //AUFIndex Changed upon continue click
     }
+     }
 
     const ComputeAvgArray = ((array,sliceLength)=>{
 
@@ -360,10 +389,11 @@ let validInputs = [
         userAnswersRef.current=""
         AUFIndex.current=Math.floor(Math.random() * 4)+2;
         // setRandomOllNumber(Math.floor(Math.random() * 57));
-        setRandomOllNumber(27)
-        setRandomPllNumber(1)
+        setBarConnectHintNum(0)
+        setRandomOllIndex(Math.floor(Math.random()*ollOptions.length))
+        setRandomPllIndex(Math.floor(Math.random()*pllOptions.length))
         // setRandomPllNumber(Math.floor(Math.random() * 21))
-        console.log("AUFIndex4",randomOllNumber,randomPllNumber,pllIndexDict[randomPllNumber],AUFIndex.current)
+        // console.log("AUFIndex4",randomOllNumber,randomPllNumber,pllIndexDict[randomPllNumber],AUFIndex.current)
         if(questionNumRef.current==20){
             //Store Answer
             handleBackClicked()
@@ -396,10 +426,17 @@ let validInputs = [
     }
 
     let scramble = "F L2 U2 L2 R2 B2 L2 U2 R2 F R2 F U L' F R2 B2 F2 R2 U' B D2 L"
-    let oll = dbOllCaseSet?dbOllCaseSet[ollAlgNumber]:""
-    let altOll = dbOllCaseSet?dbOllCaseSet?.[ollAlgNumber==0?1:0]:""
-    console.log("OLLPLL",dbOllCaseSet,altOll)
+    let oll 
+    let altOll
+    if(ollOptions.length>0){
+    oll = ollOptions[randomOllIndex]
+    console.log("CheckOLLNum",oll)
+    ollNumberRef.current=oll.ollNumber
+    ollAlgNumberRef.current=oll.algNumber
+    altOll = dbOllCaseSet?dbOllCaseSet?.[ollAlgNumberRef.current==0?1:0]:""
+    console.log("OLLPLL",ollOptions,pllOptions)
     let j=0
+    }
 
     let cubeSizeIntervals= [150,200,200]
     let cubeSizeBreakPoints= [600,1000,80000]
@@ -427,7 +464,23 @@ let validInputs = [
 
 
     return <>
-            <div className='TestContainersCont'>
+            {
+                ollOptions.length==0 &&
+                    <AlgDisplayPage   
+                    selectedCase={"oll"}
+                    setChosenAlg={setOllOptions} 
+                />
+            }
+            {
+                ollOptions.length>0 &&pllOptions==0 &&
+                    <AlgDisplayPage   
+                    selectedCase={"pll"}
+                    setChosenAlg={setPllOptions} 
+                />
+            }
+                        
+            {ollOptions.length>0 && pllOptions.length>0 &&<div className='TestContainersCont'>
+            
 
                 <div className='Timercontainer '>
                     <div className='TestButtonsCont row align-items-center d-flex alignItems:"center"'>
@@ -471,7 +524,7 @@ let validInputs = [
                         <h3 className="OllText">Oll 21-1</h3>
                         <h3 className='AlgText'> {"R U R' U' R U2 R'"}</h3>
 
-                        <Stopwatch setStopTime={setStopTime} StartTimer={startTimer} setStartTimer={setStartTimer} StopTimerKey={"Enter"} StopTimerCondition={pllOptions} InputRef={pllInputRef} inputValueRef={inputValueRef}  
+                        <Stopwatch setStopTime={setStopTime} StartTimer={startTimer} setStartTimer={setStartTimer} StopTimerKey={"Enter"} StopTimerCondition={pllNamesList} InputRef={pllInputRef} inputValueRef={inputValueRef}  
                         onAnswerSubmit={(answer, time) => {
                             userAnswersRef.current = answer;
                             setStopTime(time);
@@ -481,16 +534,21 @@ let validInputs = [
 
                     </div>
                                 {//${darkMode ? "btn-dark border-3 btn-back-dark" : "btn-secondary border-3 border-dark btn-back-light"} border border-2 btn }}
-}
+}                   {console.log("BarPers5",dbOllCaseSet,oll,pllNumberRef.current)}
                     <div className={"CubeTrainContGrid"}>
                                          
                                             { 
-                                            <h3 style={{height: "100%", visibility: recAnswered ? "visible" : "hidden" }} >Your Answer</h3>}
+                                            <h3 style={{height: "100%", visibility: recAnswered ? "visible" : "hidden" }} ></h3>}
                                             <div style={{ height: "100%" }} className="d-flex justify-content-center align-items-center">
                                             {dbOllCaseSet && oll && <BarPersevationOverlay
-                                                oll={oll}
-                                                pll={pll}
-                                                permIndex={AUFIndex.current}
+                                                // oll={!showQuestion ? {...oll, algs: ""} : oll}
+                                                oll={!showQuestion ? {...oll, algs: ""} : oll}
+                                                // pll={!showQuestion ? "" : pll}
+                                                // pll={"R2 F R U R U' R' F' R U2 R' U2 R"}
+                                                pll={!showQuestion?" ":null}
+                                                pllNumber={pllNumberRef.current}
+                                                pllAlgNumber={0}
+                                                permIndex={AUFIndex.current}    
                                                 cpWanted={""}
                                                 // cpEasyWanted={false}
                                                 // cpSameOppWanted={!cpSameOpp}
@@ -524,18 +582,19 @@ let validInputs = [
                                             
                                        
                                                 {
-                                            <h3 style={{visibility: recAnswered ? "visible" : "hidden" }}>Correct Answer</h3>}
+                                            <h3 style={{visibility: recAnswered ? "visible" : "hidden" }}></h3>}
                                             <div style={{ visibility: recAnswered ? "visible" : "hidden" ,height: "100%" }} className="d-flex justify-content-center align-items-center">
                                            
                                             {
                                                 recAnswered && dbOllCaseSet && oll && <BarPersevationOverlay
                                                 // oll={oll}
                                                 oll={{...oll, algs: ""}}
-                                                pll={""}
+                                                // pll={!showQuestion ? "" : pll}
+                                                // pll={"R2 F R U R U' R' F' R U2 R' U2 R"}
                                                 pll={!showQuestion?" ":null}
-                                                pllNumber={randomPllNumber}
+                                                pllNumber={pllNumberRef.current}
                                                 pllAlgNumber={0}
-                                                permIndex={AUFIndex.current}      
+                                                permIndex={AUFIndex.current}    
                                                 // cpEasyWanted={false}
                                                 // cpSameOppWanted={!cpSameOpp}
                                                 barMovementWanted={false}
@@ -728,9 +787,9 @@ let validInputs = [
                 </div>
                 </div>
                 
-            </div>
+            </div>}
 
-            {showPopUpCard.length > 0 && <ShowPllFullHint oll={showPopUpCard[0]} AUFIndex={AUFIndex} pll={""} altOll={altOll} cpWanted={"SameOpp"}
+            {showPopUpCard.length > 0 && <ShowPllFullHint oll={showPopUpCard[0]} AUFIndex={AUFIndex.current} pll={""} altOll={altOll} cpWanted={"SameOpp"}
                             barMovementWanted={false} cubeSizeFixed={false} cubeSize={popupCubeSize} setCubeSize={setPopupCubeSize} onClose={() => setShowPopUpCard([])} algCasesSet={algCasesSet} />}
     </>
 }
