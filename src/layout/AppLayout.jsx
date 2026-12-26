@@ -38,7 +38,7 @@ function AppLayout() {
     <ThemeContext.Provider value={{ darkMode, toggleDarkMode }}>
           <OllProvider >
             <AlgProvider >
-                    <NavBar />
+                    {/* <NavBar /> */}
                     <Outlet />
             </AlgProvider >
           </OllProvider >
