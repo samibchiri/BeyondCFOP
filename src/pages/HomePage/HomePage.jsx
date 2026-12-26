@@ -92,7 +92,7 @@ export default function HomePage() {
                     <div key={2} style={{ maxWidth: "1200px", minHeight: "100px" }} 
                     className={`${i==0? " col-sm-12":" col-sm-6"} col-12 mb-3 d-flex justify-content-center`}>
                         <h2>{xs}</h2>
-                        <button disabled={i==0} onClick={() => navigate(caseItem.route)} className={`m-2 border btn-block btn ${darkMode ? "btn-dark" : "btn-primary"}`} style={{...buttonStyle, width:`${(i==0 &&width>=576)?"40%":"80%"}`}}>
+                        <button onClick={() => navigate(caseItem.route)} className={`m-2 border btn-block btn ${darkMode ? "btn-dark" : "btn-primary"}`} style={{...buttonStyle, width:`${(i==0 &&width>=576)?"40%":"80%"}`}}>
                            {(width<1000 &&width>=576)? <div className='col'>
                                     <h2>{caseItem.label}</h2>
                                 </div>
