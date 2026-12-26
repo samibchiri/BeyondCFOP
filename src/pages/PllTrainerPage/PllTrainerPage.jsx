@@ -521,8 +521,8 @@ useEffect(()=>{
 <div className="TrainResultContGrid">
                    <div className="TrainContsGrid">
                     <div className="TrainCont">
-                        <h3 className="OllText">Oll 21-1</h3>
-                        <h3 className='AlgText'> {"R U R' U' R U2 R'"}</h3>
+                            <h3 className="OllText">Oll {ollNumberRef.current}-{ollAlgNumberRef.current}</h3>
+                            <h3 className='AlgText'> {oll?oll.algs:""}</h3>
 
                         <Stopwatch setStopTime={setStopTime} StartTimer={startTimer} setStartTimer={setStartTimer} StopTimerKey={"Enter"} StopTimerCondition={pllNamesList} InputRef={pllInputRef} inputValueRef={inputValueRef}  
                         onAnswerSubmit={(answer, time) => {

@@ -66,7 +66,7 @@ export default function HomePage() {
     const cubeImageSize = xs ? "100" : "120";
 
     const TrainCategories = [
-    { label: "Alg Trainer", route: "/train/alg" },
+    // { label: "Alg Trainer", route: "/train/alg" },
     
     { label: "CP Recognition", route: "/recognition/cp" },
     { label: "CP Trainer", route: "/train/cp" },
